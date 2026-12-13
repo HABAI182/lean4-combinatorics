@@ -21,6 +21,7 @@ In Section 1 (*Introduction*), theorems and problems share the `[section]` count
 - **Problem 1.1** (`\label{prob:invariant}`): Given a regular graph or digraph $\Gamma$ and a subgroup $H \le \operatorname{Aut}(\Gamma)$, determine whether $\Gamma$ admits an $H$-invariant Hamilton decomposition.
 - **Problem 1.2** (`\label{prob:carousel}`): *For which odd integers $n$ does the carousel tournament $T_n$ admit a cyclic Hamilton cycle decomposition?*
 - **Theorem 1.3** (`\label{thm:main}`): *Let $p < q$ be primes with $p \ge 7$. Then $T_{p,q}$ has a cyclic Hamilton cycle decomposition.*
+- **Proof technique in `arXiv:2610.07102`**: Combines Hamiltonian difference sequences over prime fields (using primitive roots) with a Hall's Marriage Theorem bipartite matching argument (`matching`: 21 occurrences, `Hall`: 15, `bipartite`: 5, `primitive root`: 2) to construct two base paths with disjoint difference sets in $\mathbb{Z}_{pq}$.
 
 ## 3. Exact Wording on Remaining Open Cases (Section 5, *Concluding remarks*)
 

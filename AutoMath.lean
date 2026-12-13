@@ -7,4 +7,5 @@ import AutoMath.OpenDiscovery.Solution
 import AutoMath.OpenDiscovery.Sporadic
 import AutoMath.OpenDiscovery.Constructive
 import AutoMath.OpenDiscovery.Constructive5
+import AutoMath.OpenDiscovery.ConstructivePQ
 import AutoMath.OpenDiscovery.Main

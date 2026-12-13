@@ -50,9 +50,10 @@ remaining choice of representative modulo `q` is fixed so that the total arc len
 * `exists_cyclic_ham_decomp_three_mul` — `T_{3q}` has a cyclic Hamilton decomposition for every
   prime `q ≥ 11`.
 * `exists_cyclic_ham_decomp_33`, `exists_cyclic_ham_decomp_35` — `T_33` and `T_35`. (See
-  `Main.lean` (`min_composite_order_33`) for the formal proof that `33` is the exact minimum
-  composite order, and `Constructive5.lean` (`exists_cyclic_ham_decomp_five_mul`) for the `T_{5q}`
-  family.)
+  `Main.lean` (`min_composite_order_33`, `cyclic_ham_decomp_semiprime_iff`) for the formal proof
+  that `33` is the exact minimum composite order and the complete semiprime classification,
+  `Constructive5.lean` (`exists_cyclic_ham_decomp_five_mul`) for `T_{5q}`, and
+  `ConstructivePQ.lean` (`exists_cyclic_ham_decomp_prime_mul`) for `T_{pq}` with `7 ≤ p < q`.)
 -/
 
 namespace AutoMath.OpenDiscovery

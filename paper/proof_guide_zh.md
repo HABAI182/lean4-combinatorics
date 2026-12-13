@@ -1,7 +1,7 @@
 # 白板精读与审稿答辩手册：轮盘竞赛图 $T_n$ 的循环哈密顿圈分解
 
-> 对应论文：`paper/main.tex` | 对应 Lean 4 形式化：`AutoMath.OpenDiscovery.{Statement,Solution,Sporadic,Constructive,Constructive5,Main}`
-> 目标：不看一行 Lean 代码，1–2 小时内彻底吃透整篇论文的直觉、证明主干，并从容应对组合数学审稿人的核心质询。
+> 对应论文：`paper/main.tex` | 对应 Lean 4 形式化：`AutoMath.OpenDiscovery.{Statement,Solution,Sporadic,Constructive,Constructive5,ConstructivePQ,Main}`
+> 目标：不看一行 Lean 代码，1–2 小时内彻底吃透整篇论文的直觉、证明主干（涵盖 $T_{p^k}, T_{15}, T_{21}, T_{3q}, T_{5q}$ 及统一初等构造 $7 \le p < q$），并从容应对组合数学审稿人的核心质询。
 
 ---
 
@@ -91,6 +91,28 @@ $$d \mid n, \qquad d \le m = \frac{n-1}{2}, \qquad \text{且 } \mathbf{d \nmid a
    - 额外 $+k$ 步的两个同余代表是 $k - 2$（`e = false`）和 $3k - 1 = (k - 2) + q$（`e = true`）。
    - 对**所有 $k \ge 3$**（即所有素数 $q \ge 7$），切换 $e$ 使大块总和精确加 $q$，由 $5 \nmid q$ 必有一边不被 $5$ 整除，零特例！
 
+### 2.4 终极统一：为什么“双 $T_3$ 构造”能不用原根一举拿下全部 $7 \le p < q$？
+Liao 等人（`arXiv:2610.07102`, 2026）处理 $7 \le p < q$ 时，需要依赖素域原根 + 二分图 Hall 婚姻定理配对。而我们的 `ConstructivePQ.lean` 用同一个之字形回路 $T_3$ **对称地做两遍**，零原根、零图论配对，5 行模算术就能彻底封口：
+
+设 $p = 2m+1 < q = 2k+1$（素数，$3 \le m < k$），合法弧长上限为 $(pq-1)/2 = pk + m = mq + k$。
+1. **大块 $B_q$（$G_L$，大小 $q$，坐标 $r \equiv px \pmod q$，走 $T_3(k)$）**：
+   - 正步直接取 $p, 2p, \dots, kp$；
+   - 负步 $-v$（$1 \le v \le k-1$）直接取 $-pv \bmod q$ 在 $[1, q-1]$ 中的标准代表 $\mathrm{negArc}_L(m,k,v) = q - (pv \bmod q)$。写 $pv = q c_0 + (pv \bmod q)$，因 $p(k-1) < (m+1)q$，必有 $1 \le c_0 + 1 \le m+1 < p$，而 $\mathrm{negArc}_L + pv = q(c_0+1)$，故**永不被 $p$ 整除**！
+   - 额外 $+1$ 步取 $q + p \in (q, 2q)$；额外 $+k$ 步取 $k - m$（`e=false`）或 $(k-m)+q = 3k-m+1 \in (q, 2q)$（`e=true`），两者差 $q$，总有一个让 $\sum G_L$ 不被 $p$ 整除！
+   - 关键区间特征：**大块所有非 $p$ 倍数全部严格落在 $(0, 2q)$ 内，且永不被 $q$ 整除！**
+2. **小块 $B_p$（$G_S$，大小 $p$，坐标 $r \equiv qy \pmod p$，走 $T_3(m)$）**：
+   - 正步直接取 $q, 2q, \dots, mq$（注意 $m \ge 3$ 保证了区间 $(2q, 3q) \subseteq (2q, mq]$ 完全合法！）；
+   - 负步 $-v$（$1 \le v \le m-1$）巧妙抬高到 $2q$ 之上：$\mathrm{negArc}_S(m,k,v) = 2q + \bigl(p - ((v+2)q \bmod p)\bigr) \in (2q, 2q+p) \subset (2q, 3q)$！因为 $2q - (v+2)q = -vq \pmod p$，同余完全严丝合缝；
+   - 额外 $+1$ 步取 $2q + (p - (q \bmod p)) \in (2q, 2q+p)$；
+   - 额外 $+m$ 步记 $r_{\mathrm{jump}} = ((m-2)q) \bmod p \in [1, p-1]$，取 $2q + r_{\mathrm{jump}} \in (2q, 2q+p)$（`f=false`）或 $2q + r_{\mathrm{jump}} - p \in (q, 2q)$（`f=true`），两者差 $p$，总有一个让 $\sum G_S$ 不被 $q$ 整除！
+   - **单射性一步到位**：小块所有非 $q$ 倍数模 $p$ 除以 $q$ 后落在 $\{1\} \cup \{m\} \cup \{p-(m-1), \dots, p-1\}$——因 $m \ge 3$，这 $m+1$ 个余类在 $\mathbb{Z}_p$ 里**两两互异且非零**！
+3. **5 行代数的零碰撞奇迹（为何必须 $p \ge 7$）**：
+   - 大块的 $p$ 倍数与小块零碰撞（小块全体模 $p$ 非零）；小块的 $q$ 倍数与大块非 $p$ 倍数零碰撞；
+   - 大块所有非 $p$ 倍数 $< 2q$，而小块除 `f=true` 时的 $2q + r_{\mathrm{jump}} - p \in (q, 2q)$ 外全部 $> 2q$！
+   - 因此**全盘唯一可能碰撞的区间是 $(q, 2q)$**，只需检查 $2q + r_{\mathrm{jump}} - p$（模 $p$ 等价于 $mq$）能否等于 $q + p$ 或 $3k - m + 1$：
+     - 若 $= q + p$：模 $p$ 得 $mq \equiv q \pmod p \implies m = 1$，与 $m \ge 3$ 矛盾！
+     - 若 $= 3k - m + 1$：两边乘 $2$ 模 $p$，左边 $2mq = (p-1)q \equiv -q \pmod p$，右边 $2(3k-m+1) = 3q - p \equiv 3q \pmod p$，得 **$4q \equiv 0 \pmod p$**！由于 $p \ge 7$ 是素数且 $p < q$，$p \nmid 4$ 且 $p \nmid q$，直接矛盾！（看，$p=3, 5$ 时 $m < 3$ 导致 $(2q, 3q)$ 放不下或 $m-2 \le 0$，这就是为什么 $p=3, 5$ 单独用精巧小块，而 $p \ge 7$ 开始双 $T_3$ 全自动起飞！）
+
 ---
 
 ## 三、模拟审稿人尖锐问答（Mock Referee Q&A）
@@ -111,10 +133,13 @@ $$d \mid n, \qquad d \le m = \frac{n-1}{2}, \qquad \text{且 } \mathbf{d \nmid a
 - $T_{35}$ 显式验证（论文 Example 5.3）：大块 $G_5(3, \mathrm{false}) = (15, 5, 1, 4, 10, 2, 12)$，和 $= 49$（$\gcd(49, 35) = 7$）；小块 $B_5 = (13, 7, 17, 9, 14)$，和 $= 60$（$\gcd(60, 35) = 5$），两者互不相交且覆盖全部非单位步长 $\{5, 10, 15, 7, 14\}$。
 
 ### Q5：`arXiv:2610.07102`（Liao 等人）目前只是预印本、尚未同行评审，这会影响你论文主要定理的可靠性吗？
-**标准回答**：不会！我们特意把结构完全解耦：论文的 **Theorems 1–4**（奇素数幂、$T_{15}$、$T_{21}$、完整 $T_{3q}$ 刻画、完整 $T_{5q}$ 刻画、最小合数阶 $33$）是 **100% 自包含**的，完全不依赖任何外部预印本，且全部经过 Lean 4 内核独立机械验证。仅在 **Corollary 5** 中显式声明“结合 Liao–Peng–Li–Ma (arXiv:2610.07102, Theorem 1.3)”以呈现奇半素数 $T_{pq}$ 的完整图景。即便将来该预印本细节有变动，我们的 Theorems 1–4 依然完全稳固。
+**标准回答**：完全零影响！我们的论文现在实现了 **100% 自包含（Zero External Dependence）**：通过第 5 节的“双 $T_3$”初等构造（对应 `ConstructivePQ.lean`），我们在不依赖 `arXiv:2610.07102` 或任何原根/Hall 婚姻定理的前提下，独立给出了全部奇半素数 $T_{pq}$ 的完整充要刻画（Theorem 1：$T_{pq}$ 存在循环哈密顿圈分解 $\iff p \neq q$ 且 $pq \notin \{15, 21\}$），并且已由 Lean 4 内核端到端验证（`cyclic_ham_decomp_semiprime_iff`）。我们在引言中规范致谢并引用了 Liao 等人（2026）率先用原根+二分图匹配证明 $7 \le p < q$ 并提出 $p \in \{3, 5\}$ 开放问题的优先贡献。
 
 ### Q6：既然你把证明做成了 Lean 4 形式化，论文里的证明和 Lean 代码是不是两套不同的东西？有没有用 `native_decide` 或自定义公理？
-**标准回答**：两者在数学定义、构造公式和定理陈述上 **1-对-1 严格一致**：`T3`, `negArc`, `G`, `tStep`, `negArc5`, `G5`, `sArc` 的表达式与论文方程 (1)–(6) 完全相同；差异仅在于 Lean 代码中用算术决策战术（`omega` / `split_ifs`）处理有限分类，而论文将其重写为人类可读的模 $3$ 区间排队证明和 2×5 碰撞表（并附 `paper/verify_formulas.py` 独立复核至所有素数 $q < 500$）。全库 1,958 行 Lean 4 代码含 **0 个 `sorry`**、**0 个 `native_decide`**、**0 条自定义公理**，全部 9 个顶层定理经 `#print axioms` 核验仅依赖 Lean 三条标准公理（`propext`, `Classical.choice`, `Quot.sound`）。
+**标准回答**：两者在数学定义、构造公式和定理陈述上 **1-对-1 严格一致**：`T3`, `negArc`, `G`, `tStep`, `negArc5`, `G5`, `sArc`, `negArcL`, `GL`, `negArcS`, `rJumpM`, `GS` 的表达式与论文方程完全相同；`ConstructivePQ.lean` 更是全程使用纯代数模算术（无大分支 `split_ifs`），并附 `paper/verify_formulas.py` 独立复核至全部 $T_{3q}$ ($11 \le q < 500$)、$T_{5q}$ ($7 \le q < 500$) 及 $T_{pq}$ ($7 \le p < q < 150$)。全库 Lean 4 代码含 **0 个 `sorry`**、**0 个 `native_decide`**、**0 条自定义公理**，全部 11 个顶层定理经 `#print axioms` 核验仅依赖 Lean 三条标准公理（`propext`, `Classical.choice`, `Quot.sound`）。
 
-### Q7：这套之字形块构造能直接推广到 $p \ge 7$ 或三素数乘积 $n = pqr$ 吗？
-**标准回答**：这是论文第 7 节提出的两个自然开放问题。大块部分用 $r \equiv px \pmod q$ 配同一个之字形回路 $T_3$ 有很强的统一潜力（且完全不需要原根）；难点在于为一般奇素数 $p \ge 7$ 系统构造大小 $p$ 的小块覆盖 $\{q, 2q, \dots, \frac{p-1}{2}q\}$ 同时避开大块中约 $O(1)$ 个溢出到 $[q, \frac{pq-1}{2}]$ 的代表元。至于三素数因子（如 $45 = 3^2 \cdot 5$ 或 $105 = 3 \cdot 5 \cdot 7$），由于因子格更复杂，是否还存在类似 $T_{15}, T_{21}$ 的新例外（尤其在 $p^2 q$ 型阶数中）非常值得进一步研究。
+### Q7：你们的 $7 \le p < q$ 证明相比 `arXiv:2610.07102` 有什么本质区别？审稿人会不会问“为什么要重证 $7 \le p < q$”？
+**标准回答**：有三大实质价值：(1) **方法更初等透明**：Liao 等人用素域原根与 Hall 二分图匹配（存在性证明），而我们的双 $T_3$ 构造是完全显式闭式公式，零原根、零匹配论，几行模算术即可手算验证；(2) **逻辑完全自包含**：使本论文的完整奇半素数分类定理（Theorem 1）不依赖任何尚未经过同行评审的预印本；(3) **端到端机械验真**：显式闭式结构使得整个奇半素数完整分类（`cyclic_ham_decomp_semiprime_iff`）能在几百行 Lean 4 代码内实现 100% 零公理内核验证。
+
+### Q8：半素数之后，一般奇合数（如 $45 = 3^2 \cdot 5$, $63 = 3^2 \cdot 7$, $105 = 3 \cdot 5 \cdot 7$）前景如何？
+**标准回答**：论文第 7 节提出了自然猜想：是否所有既非奇素数幂又不在 $\{15, 21\}$ 中的奇合数 $n$ 都存在循环哈密顿圈分解。随着因子格变复杂（特别是 $p^2 q$ 与三素数乘积 $pqr$），因子排除引理允许更多种周期块组合，探索最小的非半素数阶（如 $45, 63, 75, 105$）是后续工作最直接的切入点。

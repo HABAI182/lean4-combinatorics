@@ -6,6 +6,7 @@ authors:
   - family-names: "He"
     given-names: "Bailian"
     affiliation: "Zhejiang University"
+    email: "hebailian@zju.edu.cn"
 repository-code: "https://github.com/HABAI182/lean4-combinatorics"
 url: "https://github.com/HABAI182/lean4-combinatorics"
 version: "1.0.0"
