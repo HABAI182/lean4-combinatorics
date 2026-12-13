@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
+\usepackage{xcolor}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -379,6 +380,7 @@ One checks immediately that $G(k, b, x) + 3x \equiv 3\,T_3^{(k)}(x) \pmod q$ for
 Assume either $b = \mathrm{false}$, or ($b = \mathrm{true}$ and $k \ge 8$).
 Partitioning all values of $G(k, b, \cdot)$ and $B_3$ by residue class modulo~$3$ (noting $2(k-1) = q - 3 \equiv r_0 \pmod 3$, so $k - 1 \equiv -r_0 \pmod 3$):
 \begin{center}
+\small
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{@{}llll@{}}
 \toprule
@@ -393,17 +395,20 @@ $r_0 \pmod 3$ & $B_3$ & $r_0,\; r_0 + 3$ & $[1,\, 5]$ \\
               & $B_q$ ($x = 2k$) & $q + 3 = 2k+4$ & $\{2k+4\}$ \\
 \addlinespace[3pt]
 $-r_0 \pmod 3$ & $B_q$ ($x = \lfloor(k+1)/2\rfloor$) & $k - 1$ & $\{k-1\}$ \\
-               & $B_q$ ($\negArc$, $3v > k$) & $2q - 3v$ ($\lfloor k/3 \rfloor < v \le k-1$, $v \neq v_0$ if flipped) & $[k+5,\, 3k+1]$ \\
+               & $B_q$ ($\negArc$, $3v > k$) & $2q - 3v$ ($\lfloor k/3 \rfloor < v \le k-1$, $v \neq v_0$) & $[k+5,\, 3k+1]$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 Within each residue class the subintervals are strictly separated and contained in $[1, 3k+1]$ (for $k \ge 5$, $r_0 + 3 \le 5 < 6 \le k+1$; for $k \ge 8$, $r_0 + 6 \le 8 < 9 \le k+1$, and $v_0 = (q - r_0 - 6)/3$ satisfies $k < 3v_0 = 2k - r_0 - 5 \le 3k - 3$; in class $-r_0 \pmod 3$, $k - 1 < k + 5 = 2q - 3(k-1)$ and $2q - (k+1) = 3k + 1$).
 Thus $G(k, b, \cdot)$ is injective into $[1, 3k+1]$, disjoint from $B_3$, and covers $\{3, 6, \dots, 3k\}$.
 
-Finally, we pick $b$ with $3 \nmid \sum_{x=0}^{2k} G(k, b, x)$:
-for $q = 11$ ($k = 5$), $G(5, \mathrm{false}, \cdot) = (15, 9, 3, 4, 16, 10, 12, 6, 8, 13, 14)$ has sum $110 \equiv 2 \pmod 3$;
-for $q = 13$ ($k = 6$), $G(6, \mathrm{false}, \cdot) = (18, 12, 6, 5, 10, 17, 11, 15, 9, 3, 7, 14, 16)$ has sum $143 \equiv 2 \pmod 3$;
-for every prime $q \ge 17$, we have $k \ge 8$ (as $k = 7$ gives $q = 15$, composite), and flipping $b$ from $\mathrm{false}$ to $\mathrm{true}$ decreases $G$ by $q$ at the unique coordinate $x_0$ realizing $-v_0$ and leaves all other values unchanged, so $\sum G(k, \mathrm{false}) = \sum G(k, \mathrm{true}) + q$; since $3 \nmid q$, at least one choice is not divisible by~$3$.
+Finally, we pick $b$ with $3 \nmid \sum_{x=0}^{2k} G(k, b, x)$.
+For $q = 11$ ($k = 5$) and $q = 13$ ($k = 6$), direct evaluation with $b = \mathrm{false}$ gives
+\begin{align*}
+  \bigl(G(5, \mathrm{false}, x)\bigr)_{x=0}^{10} &= (15, 9, 3, 4, 16, 10, 12, 6, 8, 13, 14), & \text{sum } &= 110 \equiv 2 \pmod 3, \\
+  \bigl(G(6, \mathrm{false}, x)\bigr)_{x=0}^{12} &= (18, 12, 6, 5, 10, 17, 11, 15, 9, 3, 7, 14, 16), & \text{sum } &= 143 \equiv 2 \pmod 3.
+\end{align*}
+For every prime $q \ge 17$, we have $k \ge 8$ (as $k = 7$ gives $q = 15$, composite), and flipping $b$ from $\mathrm{false}$ to $\mathrm{true}$ decreases $G$ by $q$ at the unique coordinate $x_0$ realizing $-v_0$ and leaves all other values unchanged, so $\sum G(k, \mathrm{false}) = \sum G(k, \mathrm{true}) + q$; since $3 \nmid q$, at least one choice is not divisible by~$3$.
 By Lemma~\ref{lem:T3}, $\tau_{B_q(b)}$ is a $q$-cycle (giving $q \mid S(B_q(b))$ and hence $\gcd(S(B_q(b)), 3q) = q$), so $B_q(b)$ and $B_3$ satisfy Proposition~\ref{prop:assembly}.
 \end{proof}
 
@@ -626,8 +631,8 @@ For all primes $7 \le p < q$, $T_{pq}$ admits a cyclic Hamilton cycle decomposit
 \end{proposition}
 
 \begin{proof}
-By Lemma~\ref{lem:GL}(iv) and $p \nmid q$, there exists $e \in \{\mathrm{false}, \mathrm{true}\}$ with $p \nmid \sum_{x=0}^{2k} G_L(m, k, e, x)$; by Lemma~\ref{lem:T3} and Lemma~\ref{lem:GL}(i)--(iii), $B_q^{(p,q)}(e)$ is a good block of size~$q$ covering $\{p, 2p, \dots, kp\}$.
-Symmetrically, by Lemma~\ref{lem:GS}(iv) and $q \nmid p$, there exists $f \in \{\mathrm{false}, \mathrm{true}\}$ with $q \nmid \sum_{y=0}^{2m} G_S(m, k, f, y)$, so $B_p^{(p,q)}(f)$ is a good block of size~$p$ covering $\{q, 2q, \dots, mq\}$.
+By Lemma~\ref{lem:GL}(iv) and $p \nmid q$, there exists $e \in \{\mathrm{false}, \mathrm{true}\}$ such that $p \nmid \sum_{x=0}^{2k} G_L(m, k, e, x)$. By Lemma~\ref{lem:T3} and Lemma~\ref{lem:GL}(i)--(iii), $B_q^{(p,q)}(e)$ is a good block of size~$q$ covering $\{p, 2p, \dots, kp\}$.
+Symmetrically, by Lemma~\ref{lem:GS}(iv) and $q \nmid p$, there exists $f \in \{\mathrm{false}, \mathrm{true}\}$ such that $q \nmid \sum_{y=0}^{2m} G_S(m, k, f, y)$, so $B_p^{(p,q)}(f)$ is a good block of size~$p$ covering $\{q, 2q, \dots, mq\}$.
 By Lemma~\ref{lem:disjoint-pq}, the two blocks are disjoint, so Proposition~\ref{prop:assembly} yields a cyclic Hamilton cycle decomposition of $T_{pq}$.
 \end{proof}
 
@@ -650,26 +655,27 @@ Conversely, $33 = 3 \cdot 11$ admits a cyclic Hamilton cycle decomposition by Th
 
 All results in this paper (Theorems~\ref{thm:semiprime}--\ref{thm:min33}, Lemma~\ref{lem:block-orbit}, Proposition~\ref{prop:assembly}, and Propositions~\ref{prop:3q}, \ref{prop:5q}, \ref{prop:pq}) have been formally verified end-to-end in Lean~4 (\texttt{v4.36.0}) atop Mathlib4 (\texttt{v4.36.0}) in the public repository
 \begin{center}
-  \url{https://github.com/HABAI182/lean4-combinatorics} \qquad (Zenodo DOI: \texttt{[DOI\_PLACEHOLDER\_AFTER\_ZENODO]}).
+  \url{https://github.com/HABAI182/lean4-combinatorics}\\[2pt]
+  Zenodo DOI: \texttt{[DOI\_PLACEHOLDER\_AFTER\_ZENODO]}
 \end{center}
 
 Table~\ref{tab:lean-map} summarizes the seven-module architecture (3,044 lines total in namespace \texttt{AutoMath.OpenDiscovery}) and the exact correspondence with the theorems of this paper.
 
 \begin{table}[ht]
 \centering
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lrl@{}}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{9.2cm}@{}}
 \toprule
 Lean Module & Lines & Formalized Results \\
 \midrule
 \texttt{Statement.lean} & 70 & \texttt{IsArc}, \texttt{IsHamCycle}, \texttt{IsCyclicHamDecomp}, \texttt{TargetProp}, \texttt{hypotheses\_nonvacuous} \\
 \texttt{Solution.lean} & 151 & \texttt{target\_proof} (Theorem~\ref{thm:nonexist}(i): $T_{p^k}$), \texttt{not\_all\_odd\_orders} \\
 \texttt{Sporadic.lean} & 423 & \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{no\_cyclic\_ham\_decomp\_21} (Theorem~\ref{thm:nonexist}(ii)--(iii)) \\
-\texttt{Constructive.lean} & 785 & \texttt{Block.block\_orbit\_lemma}, \texttt{exists\_decomp\_of\_blocks}, \texttt{exists\_cyclic\_ham\_decomp\_three\_mul} \\
-\texttt{Constructive5.lean} & 422 & \texttt{exists\_cyclic\_ham\_decomp\_five\_mul} (Proposition~\ref{prop:5q}: $T_{5q}$, $q \ge 7$) \\
-\texttt{ConstructivePQ.lean} & 1,032 & \texttt{exists\_cyclic\_ham\_decomp\_prime\_mul} (Proposition~\ref{prop:pq}: $T_{pq}$, $7 \le p < q$) \\
-\texttt{Main.lean} & 161 & \texttt{cyclic\_ham\_decomp\_three\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_five\_mul\_iff}, \\
- & & \texttt{cyclic\_ham\_decomp\_semiprime\_iff} (Theorem~\ref{thm:semiprime}), \texttt{min\_composite\_order\_33} (Theorem~\ref{thm:min33}) \\
+\texttt{Constructive.lean} & 785 & \texttt{Block.block\_orbit\_lemma}, \texttt{exists\_decomp\_of\_blocks}, \texttt{exists\_cyclic\_ham\_decomp\_three\_mul} (Prop.~\ref{prop:3q}) \\
+\texttt{Constructive5.lean} & 422 & \texttt{exists\_cyclic\_ham\_decomp\_five\_mul} (Prop.~\ref{prop:5q}: $T_{5q}$, $q \ge 7$) \\
+\texttt{ConstructivePQ.lean} & 1,032 & \texttt{exists\_cyclic\_ham\_decomp\_prime\_mul} (Prop.~\ref{prop:pq}: $T_{pq}$, $7 \le p < q$) \\
+\texttt{Main.lean} & 161 & \texttt{cyclic\_ham\_decomp\_three\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_five\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_semiprime\_iff} (Thm.~\ref{thm:semiprime}), \texttt{min\_composite\_order\_33} (Thm.~\ref{thm:min33}) \\
 \bottomrule
 \end{tabular}
 \caption{Exact correspondence between the theorems of this paper and the Lean~4 modules in \texttt{AutoMath.OpenDiscovery} (3,044 lines total).}
@@ -679,7 +685,7 @@ Lean Module & Lines & Formalized Results \\
 \subsection{Kernel Integrity and Non-Vacuity}
 
 The entire formalization contains zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations.
-Executing \texttt{\#print axioms} on all eleven top-level theorems (\texttt{hypotheses\_nonvacuous}, \texttt{target\_proof}, \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{no\_cyclic\_ham\_decomp\_21}, \texttt{exists\_cyclic\_ham\_decomp\_three\_mul}, \texttt{exists\_cyclic\_ham\_decomp\_five\_mul}, \texttt{exists\_cyclic\_ham\_decomp\_prime\_mul}, \texttt{cyclic\_ham\_decomp\_three\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_five\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_semiprime\_iff}, and \texttt{min\_composite\_order\_33}) confirms that every declaration depends exclusively on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Executing \texttt{\#print axioms} on all eleven top-level theorems in \texttt{AutoMath.OpenDiscovery} (namely \texttt{hypotheses\_nonvacuous}, \texttt{target\_proof}, \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{no\_cyclic\_ham\_decomp\_21}, the three constructive existence theorems, the three \texttt{\_iff} classifications, and \texttt{min\_composite\_order\_33}; full log in \texttt{AUDIT.md}) confirms that every declaration depends exclusively on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 Moreover, \texttt{hypotheses\_nonvacuous} formally witnesses both satisfiability of the hypotheses of Theorem~\ref{thm:nonexist}(i) ($p = 3, k = 2$) and non-vacuity of \texttt{IsCyclicHamDecomp} ($T_3$ decomposed by $\{x \mapsto x + 1\}$).
 
 % ============================================================================
