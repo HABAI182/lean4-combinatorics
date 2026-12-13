@@ -1,0 +1,817 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Cyclic Hamilton Cycle Decompositions of Carousel Tournaments: Prime Powers, Small Exceptions, and the Families T_{3q} and T_{5q}},
+  pdfauthor={Bailian He}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\newtheorem{example}[proposition]{Example}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Cay}{\operatorname{Cay}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\negArc}{\operatorname{negArc}}
+\newcommand{\negArcFive}{\operatorname{negArc}_5}
+
+\begin{document}
+
+\title[Cyclic Hamilton Decompositions of Carousel Tournaments]{%
+  Cyclic Hamilton Cycle Decompositions of Carousel Tournaments:\\
+  Prime Powers, Small Exceptions, and the Families $T_{3q}$ and $T_{5q}$%
+}
+
+\author{Bailian He}
+\address{Zhejiang University, Hangzhou, P.\,R.\ China}
+\email{[YOUR_EMAIL]}
+
+\subjclass[2020]{Primary 05C20, 05C70; Secondary 05C51}
+\keywords{Carousel tournament, cyclic Hamilton cycle decomposition, Cayley tournament, block-orbit construction, Lean 4 formalization}
+
+\begin{abstract}
+For an odd integer $n \ge 3$, the \emph{carousel tournament} $T_n$ is the regular Cayley tournament on $\Z_n$ with connection set $\{1, 2, \dots, (n-1)/2\}$.
+We study the existence of cyclic Hamilton cycle decompositions of $T_n$, i.e., partitions of the arc set of $T_n$ into directed Hamilton cycles that are invariant under the translation group $\Z_n = \Aut(T_n)$.
+We establish four self-contained theorems:
+(1) $T_n$ admits no cyclic Hamilton cycle decomposition when $n = p^k$ ($p$ an odd prime, $k \ge 2$), nor when $n \in \{15, 21\}$;
+(2) for an odd prime $q$, $T_{3q}$ admits a cyclic Hamilton cycle decomposition if and only if $q \ge 11$;
+(3) for an odd prime $q$, $T_{5q}$ admits a cyclic Hamilton cycle decomposition if and only if $q \ge 7$;
+and (4) $n = 33$ is the exact smallest odd composite order admitting a cyclic Hamilton cycle decomposition.
+In contrast with undirected complete graphs $K_n$, where Buratti and Del~Fra (2004) showed that $K_{21}$ admits a cyclic Hamiltonian cycle system, the non-existence for $T_{21}$ identifies $n = 21$ as the exact divergence between the undirected and directed cyclic theories.
+Combined with the recent construction of Liao, Peng, Li, and Ma (2026) for primes $7 \le p < q$, our results yield a complete classification for all odd semiprimes: $T_{pq}$ admits a cyclic Hamilton cycle decomposition if and only if $p \neq q$ and $pq \notin \{15, 21\}$.
+All four self-contained theorems and their auxiliary constructions have been formally verified in Lean~4 with zero \texttt{sorry} and no non-standard axioms.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction}\label{sec:intro}
+% ============================================================================
+
+A \emph{Hamilton cycle decomposition} of a $k$-regular graph or digraph $\Gamma$ is a partition of its edge or arc set into edge-disjoint Hamilton cycles.
+In the directed setting, Kelly's conjecture—proved for all sufficiently large tournaments by K\"uhn and Osthus~\cite{KuhnOsthus2013}—asserts that every regular tournament admits a Hamilton cycle decomposition.
+When $\Gamma$ carries a nontrivial symmetry group $H \le \Aut(\Gamma)$, it is natural to ask whether $\Gamma$ admits an \emph{$H$-invariant} (in particular, \emph{cyclic}) Hamilton cycle decomposition.
+
+For odd $n \ge 3$, the undirected complete graph $K_n$ always has a Hamilton cycle decomposition by Walecki's classical construction~\cite{Alspach2008}, and the cyclic version was completely resolved by Buratti and Del~Fra~\cite{BurattiDelFra2004}: $K_n$ admits a cyclic Hamiltonian cycle system if and only if $n \neq 15$ and $n$ is not a proper prime power $p^k$ ($k \ge 2$).
+In particular, the smallest composite order for which undirected $K_n$ admits a cyclic Hamilton cycle decomposition is $n = 21$.
+For the complete symmetric digraph $K_n^*$, Hamilton cycle decompositions exist for all $n \neq 4, 6$~\cite{Tillson1980}, and cyclic directed Hamiltonian cycle systems were studied by Jordon and Morris~\cite{JordonMorris2009}.
+
+The directed analogue of $K_n$ among tournaments is the \emph{carousel tournament} (also called the rotational tournament of shift type $\{1, \dots, (n-1)/2\}$): for an odd integer $n \ge 3$, define
+\[
+  T_n = \Cay\bigl(\Z_n, \{1, 2, \dots, (n-1)/2\}\bigr),
+\]
+so that $(x, y)$ is an arc of $T_n$ if and only if the unique representative of $y - x$ in $\{0, 1, \dots, n-1\}$ lies in $\{1, \dots, (n-1)/2\}$.
+When $n$ is prime, every nonzero element $a \in \{1, \dots, (n-1)/2\}$ generates $\Z_n$, so the shifts $x \mapsto x + a$ immediately give a cyclic Hamilton cycle decomposition of $T_n$ fixed term-by-term by $\Z_n$.
+For composite odd orders $n$, however, arcs whose lengths share a common factor with $n$ cannot form single-step Hamilton cycles, and one must assemble them into nontrivial translation orbits.
+
+Very recently, Liao, Peng, Li, and Ma~\cite{LiaoPengLiMa2026} posed the general existence problem for cyclic Hamilton cycle decompositions of $T_n$ (Problem~1.2 of~\cite{LiaoPengLiMa2026}) and proved (Theorem~1.3 of~\cite{LiaoPengLiMa2026}) that $T_{pq}$ admits a cyclic Hamilton cycle decomposition whenever $p < q$ are primes with $p \ge 7$.
+Their concluding remarks leave open the remaining semiprime families $p \in \{3, 5\}$ as well as general odd composite orders; in particular, prime powers $T_{p^k}$ and the small composite orders $T_{15}$ and $T_{21}$ are not addressed in~\cite{LiaoPengLiMa2026}.
+
+\subsection{Main Results}
+
+We state our four main theorems in a completely self-contained form, independent of~\cite{LiaoPengLiMa2026} or any external preprint.
+
+\begin{theorem}[Prime powers and sporadic exceptions]\label{thm:nonexist}
+The carousel tournament $T_n$ admits no cyclic Hamilton cycle decomposition in each of the following cases:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $n = p^k$ for any odd prime $p$ and integer $k \ge 2$;
+  \item $n = 15$;
+  \item $n = 21$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete characterization for $T_{3q}$]\label{thm:3q}
+Let $q$ be an odd prime. Then $T_{3q}$ admits a cyclic Hamilton cycle decomposition if and only if $q \ge 11$.
+\end{theorem}
+
+\begin{theorem}[Complete characterization for $T_{5q}$]\label{thm:5q}
+Let $q$ be an odd prime. Then $T_{5q}$ admits a cyclic Hamilton cycle decomposition if and only if $q \ge 7$.
+\end{theorem}
+
+\begin{theorem}[Exact minimum composite order]\label{thm:min33}
+Every odd composite integer $n \ge 3$ such that $T_n$ admits a cyclic Hamilton cycle decomposition satisfies $n \ge 33$, and $T_{33}$ admits a cyclic Hamilton cycle decomposition.
+Thus $n = 33$ is the smallest odd composite order admitting a cyclic Hamilton cycle decomposition.
+\end{theorem}
+
+Theorem~\ref{thm:nonexist}(iii) reveals a sharp structural contrast with undirected complete graphs: while $K_{21}$ admits a cyclic Hamilton cycle decomposition~\cite{BurattiDelFra2004}, the directed carousel tournament $T_{21}$ does not.
+This raises the minimum composite order from $21$ in the undirected setting to $33$ in the directed setting.
+
+Combining Theorems~\ref{thm:nonexist}--\ref{thm:5q} with Theorem~1.3 of Liao, Peng, Li, and Ma~\cite{LiaoPengLiMa2026} immediately resolves the cyclic Hamilton cycle decomposition problem for all odd semiprimes.
+
+\begin{corollary}[Complete classification for odd semiprimes]\label{cor:semiprimes}
+Let $p$ and $q$ be odd primes. Assuming Theorem~1.3 of~\cite{LiaoPengLiMa2026} for $7 \le p < q$, the carousel tournament $T_{pq}$ admits a cyclic Hamilton cycle decomposition if and only if $p \neq q$ and $pq \notin \{15, 21\}$.
+\end{corollary}
+
+\subsection{Overview of Methods and Organization}
+
+In Section~\ref{sec:prelim} we establish the basic properties of $T_n$, including a short self-contained proof that $\Aut(T_n) \cong \Z_n$ (confirming that cyclic decompositions are without loss of generality translation-invariant), the \emph{Block-Orbit Lemma} and \emph{Assembly Theorem} converting decompositions into finite collections of compatible modular blocks, and the \emph{Divisor-Exclusion Lemma} constraining translation periods of cycles containing non-unit arcs.
+
+In Section~\ref{sec:nonexist} we prove Theorem~\ref{thm:nonexist} entirely by elementary modular arithmetic: prime powers follow in one paragraph from Divisor-Exclusion; $T_{15}$ collapses by counting residues modulo $3$; and $T_{21}$ is ruled out by combining Divisor-Exclusion on the arcs of lengths $3$ and $7$ with the global arc-length sum $\sum_{i=1}^{10} i = 55 \equiv 6 \pmod 7$, leaving only three candidate pairs $\{1,4\}, \{1,10\}, \{4,10\}$, all of which fail.
+
+In Sections~\ref{sec:3q} and~\ref{sec:5q} we construct explicit two-block decompositions for $T_{3q}$ ($q \ge 11$) and $T_{5q}$ ($q \ge 7$) without appealing to primitive roots.
+Both families reuse the exact same closed zig-zag walk $T_3$ on $\{0, 1, \dots, 2k\}$ (where $q = 2k+1$), lifted via the linear coordinate $r \equiv 3x \pmod q$ for $T_{3q}$ and $r \equiv 5x \pmod q$ for $T_{5q}$.
+In $T_{3q}$, injectivity and block disjointness follow cleanly from a partition of arc lengths by residue class modulo $3$ into strictly ordered disjoint intervals; a single parity-adjusted ``flip'' at $v_0 = (q - (q \bmod 3) - 6)/3$ ensures $\gcd(\sum G, 3q) = q$ for all $k \ge 8$, while $q \in \{11, 13\}$ succeed without flipping.
+In $T_{5q}$, every non-multiple-of-$5$ arc length of the large block except two lies in $[1, q-1]$ while all five arc lengths of the small block lie in $[q, 5k+2]$, so all potential collisions reduce to $k \in \{2, 7, 12\}$ ($q \in \{5, 15, 25\}$), which are excluded by $5 \nmid q$; moreover, a single unified flip at $x = \lfloor(k+1)/2\rfloor$ works uniformly for all $k \ge 3$.
+
+Section~\ref{sec:lean} summarizes our machine-checked Lean~4 formalization of Theorems~\ref{thm:nonexist}--\ref{thm:min33}, and Section~\ref{sec:concluding} closes with open problems.
+
+% ============================================================================
+\section{Preliminaries, Automorphisms, and Block-Orbit Equivalence}\label{sec:prelim}
+% ============================================================================
+
+Throughout, $n \ge 3$ is an odd integer and we write $m = (n-1)/2$.
+We identify $\Z_n = \Z/n\Z$ with its canonical representatives $\{0, 1, \dots, n-1\}$ whenever writing inequalities or integer sums, denoting by $\operatorname{val}(z) \in \{0, \dots, n-1\}$ the canonical lift of $z \in \Z_n$.
+
+\begin{definition}[Carousel tournament and cyclic Hamilton decomposition]\label{def:carousel}
+For an odd integer $n = 2m + 1 \ge 3$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item The \emph{carousel tournament} $T_n$ has vertex set $\Z_n$ and arc set
+  \[
+    A(T_n) = \bigl\{(x, y) \in \Z_n \times \Z_n : 1 \le \operatorname{val}(y - x) \le m\bigr\}.
+  \]
+  We call $\operatorname{val}(y - x) \in \{1, \dots, m\}$ the \emph{length} of the arc $(x, y)$.
+  \item A \emph{Hamilton cycle} of $T_n$ is identified with its successor permutation $\sigma \in \operatorname{Sym}(\Z_n)$ such that $\sigma$ is a single $n$-cycle and $(x, \sigma(x)) \in A(T_n)$ for all $x \in \Z_n$.
+  \item Let $\alpha \in \operatorname{Sym}(\Z_n)$ be the translation $\alpha(x) = x + 1$, and define translation conjugation on $\operatorname{Sym}(\Z_n)$ by
+  \[
+    \tr(\sigma) = \alpha \circ \sigma \circ \alpha^{-1}, \qquad\text{so that}\qquad \tr(\sigma)(x) = \sigma(x - 1) + 1.
+  \]
+  By induction, $\tr^j(\sigma)(x) = \sigma(x - j) + j$ for all $j \ge 0$.
+  \item A \emph{cyclic Hamilton cycle decomposition} of $T_n$ is a set $\mathcal{F} \subseteq \operatorname{Sym}(\Z_n)$ of Hamilton cycles of $T_n$ such that every arc $(x, y) \in A(T_n)$ satisfies $\sigma(x) = y$ for a unique $\sigma \in \mathcal{F}$, and $\tr(\sigma) \in \mathcal{F}$ whenever $\sigma \in \mathcal{F}$.
+\end{enumerate}
+\end{definition}
+
+In general, a cyclic decomposition of a digraph $\Gamma$ of order $n$ means one invariant under some $n$-cycle automorphism in $\Aut(\Gamma)$. The following proposition shows that for $T_n$ there is no loss of generality in restricting to the translation group $\langle \alpha \rangle \cong \Z_n$.
+
+\begin{proposition}[Automorphism group of $T_n$]\label{prop:aut}
+For every odd integer $n = 2m + 1 \ge 3$, $\Aut(T_n) = \langle \alpha \rangle \cong \Z_n$.
+\end{proposition}
+
+\begin{proof}
+Clearly $\langle \alpha \rangle \le \Aut(T_n)$ acts regularly on $\Z_n$. It therefore suffices to show that the stabilizer of $0$ in $\Aut(T_n)$ is trivial.
+Let $\varphi \in \Aut(T_n)$ satisfy $\varphi(0) = 0$.
+The out-neighborhood of $0$ is $N^+(0) = \{1, 2, \dots, m\}$, and $\varphi$ restricts to an automorphism of the induced subtournament $T_n[N^+(0)]$.
+For any $1 \le i < j \le m$, we have $1 \le j - i \le m - 1 \le m$, so $(i, j) \in A(T_n)$.
+Hence $T_n[N^+(0)]$ is the transitive tournament on $m$ vertices with unique linear ordering $1 \to 2 \to \dots \to m$, whose vertices have strictly decreasing out-degrees $m-1, m-2, \dots, 0$ inside $N^+(0)$.
+Because $\varphi$ preserves out-degrees in $N^+(0)$, we obtain $\varphi(i) = i$ for all $1 \le i \le m$.
+Identically, the in-neighborhood $N^-(0) = \{m+1, \dots, 2m\}$ induces a transitive tournament with linear ordering $m+1 \to m+2 \to \dots \to 2m$ (as $1 \le j - i \le m - 1$ for $m+1 \le i < j \le 2m$), so $\varphi(i) = i$ for all $m+1 \le i \le 2m$.
+Thus $\varphi = \mathrm{id}$.
+\end{proof}
+
+We next formalize the block-orbit machinery used in both our non-existence proofs and our constructive families.
+
+\begin{definition}[Block]\label{def:block}
+A \emph{block} of size $d$ for $T_n$ consists of a positive divisor $d \mid n$ and a map $s : \Z_d \to \{1, \dots, m\}$.
+Associated with $B = (d, s)$ are:
+\begin{itemize}
+  \item the projected dynamics $\tau_B : \Z_d \to \Z_d$, $\tau_B(r) = r + (s(r) \bmod d)$;
+  \item the lifted successor map $\sigma_B : \Z_n \to \Z_n$, $\sigma_B(x) = x + s(x \bmod d)$;
+  \item the total step sum $S(B) = \sum_{r \in \Z_d} s(r) \in \N$.
+\end{itemize}
+We call $B$ a \emph{good block} if:
+\begin{enumerate}[label=\textup{(B\arabic*)}]
+  \item $s$ is injective on $\Z_d$;
+  \item $\tau_B$ is a single $d$-cycle on $\Z_d$ (i.e., $\{\tau_B^t(0) : 0 \le t < d\} = \Z_d$ and $\tau_B^d(0) = 0$);
+  \item $\gcd(S(B), n) = d$.
+\end{enumerate}
+\end{definition}
+
+Note that condition~(B2) automatically forces $d \mid S(B)$: as $t$ runs from $0$ to $d-1$, $\tau_B^t(0)$ visits every $r \in \Z_d$ exactly once, so
+\[
+  0 = \tau_B^d(0) - 0 \equiv \sum_{t=0}^{d-1} s(\tau_B^t(0)) = \sum_{r \in \Z_d} s(r) = S(B) \pmod d.
+\]
+Thus (B3) is equivalent to $\gcd(S(B)/d, n/d) = 1$.
+
+\begin{lemma}[Block-Orbit Lemma]\label{lem:block-orbit}
+Let $B = (d, s)$ be a good block for $T_n$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\sigma_B$ is a Hamilton cycle of $T_n$ with $\tr^d(\sigma_B) = \sigma_B$.
+  \item The $d$ translates $\mathcal{O}(B) = \{\tr^j(\sigma_B) : 0 \le j < d\}$ are pairwise distinct Hamilton cycles of $T_n$, closed under $\tr$.
+  \item For every vertex $x \in \Z_n$ and every arc length $a \in s(\Z_d)$, there is a unique $\sigma \in \mathcal{O}(B)$ such that $\sigma(x) = x + a$; for $a \notin s(\Z_d)$, no $\sigma \in \mathcal{O}(B)$ satisfies $\sigma(x) = x + a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By definition, $\sigma_B(x) - x = s(x \bmod d) \in \{1, \dots, m\}$, so every step of $\sigma_B$ is an arc of $T_n$, and clearly $\sigma_B(x + d) = \sigma_B(x) + d$ for all $x \in \Z_n$, which is equivalent to $\tr^d(\sigma_B) = \sigma_B$.
+Let $\pi : \Z_n \to \Z_d$ be the canonical projection; then $\pi(\sigma_B(x)) = \tau_B(\pi(x))$ for all $x \in \Z_n$.
+By~(B2), as $t$ ranges over $\{0, \dots, d-1\}$, the residues $\pi(\sigma_B^t(0)) = \tau_B^t(0)$ visit every element of $\Z_d$ once.
+Consequently, for every $x \in \Z_n$,
+\[
+  \sigma_B^d(x) - x = \sum_{t=0}^{d-1} s\bigl(\tau_B^t(\pi(x))\bigr) = \sum_{r \in \Z_d} s(r) = S(B) \quad\text{in }\Z_n.
+\]
+Hence $\sigma_B^{qd + t}(0) = \sigma_B^t(0) + q S(B)$ for all $q \ge 0$ and $0 \le t < d$.
+Suppose $\sigma_B^{q_1 d + t_1}(0) = \sigma_B^{q_2 d + t_2}(0)$ with $0 \le q_1, q_2 < n/d$ and $0 \le t_1, t_2 < d$.
+Projecting via $\pi$ gives $\tau_B^{t_1}(0) = \tau_B^{t_2}(0)$, so $t_1 = t_2$ by~(B2).
+Then $(q_1 - q_2) S(B) \equiv 0 \pmod n$.
+Since $\gcd(S(B), n) = d$ by~(B3), $S(B)$ has additive order $n/d$ in $\Z_n$, forcing $q_1 = q_2$.
+Thus the $d \cdot (n/d) = n$ points $\{\sigma_B^i(0) : 0 \le i < n\}$ are pairwise distinct, and $\sigma_B^n(0) = (n/d) S(B) \equiv 0 \pmod n$ (since $d \mid S(B)$).
+Hence $\sigma_B$ is a single $n$-cycle, proving~(i).
+
+For~(ii) and~(iii), conjugation by $\alpha^j$ preserves Hamiltonicity, and for any $x \in \Z_n$,
+\[
+  \tr^j(\sigma_B)(x) - x = \sigma_B(x - j) - (x - j) = s\bigl((x - j) \bmod d\bigr).
+\]
+As $j$ runs through $\{0, \dots, d-1\}$, $(x - j) \bmod d$ runs bijectively through $\Z_d$.
+By~(B1), $s$ is injective, so the arc lengths leaving $x$ along $\tr^0(\sigma_B), \dots, \tr^{d-1}(\sigma_B)$ are precisely the elements of $s(\Z_d)$, each occurring for a unique $j \in \{0, \dots, d-1\}$.
+In particular, the $d$ translates $\tr^j(\sigma_B)$ ($0 \le j < d$) are pairwise distinct, and $\mathcal{O}(B)$ is closed under $\tr$ since $\tr^d(\sigma_B) = \sigma_B$.
+\end{proof}
+
+\begin{proposition}[Assembly Theorem]\label{prop:assembly}
+Let $B_1, \dots, B_t$ be good blocks for $T_n$ with arc-length sets $L_i = s_i(\Z_{d_i}) \subseteq \{1, \dots, m\}$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $L_1, \dots, L_t$ are pairwise disjoint;
+  \item every non-unit arc length $a \in \{1, \dots, m\}$ with $\gcd(a, n) > 1$ belongs to $\bigcup_{i=1}^t L_i$.
+\end{enumerate}
+Then $T_n$ admits a cyclic Hamilton cycle decomposition.
+\end{proposition}
+
+\begin{proof}
+For each remaining arc length $a \in \{1, \dots, m\} \setminus \bigcup_{i=1}^t L_i$, hypothesis~(ii) gives $\gcd(a, n) = 1$, so the $1$-block $B_a = (1, 0 \mapsto a)$ satisfies~(B1)--(B3) (with $\sigma_{B_a}(x) = x + a$ and $S(B_a) = a$).
+The family of all blocks $\{B_1, \dots, B_t\} \cup \{B_a : a \notin \bigcup_{i=1}^t L_i\}$ partitions $\{1, \dots, m\}$ into pairwise disjoint sets of arc lengths.
+By Lemma~\ref{lem:block-orbit}, the union $\mathcal{F}$ of their $\tr$-orbits is a $\tr$-invariant set of Hamilton cycles of $T_n$ covering every arc $(x, y) \in A(T_n)$ exactly once.
+\end{proof}
+
+Conversely, any cyclic Hamilton cycle decomposition imposes strong divisibility constraints on the minimal translation periods of its cycles.
+
+\begin{lemma}[Divisor-Exclusion Lemma]\label{lem:div-excl}
+Let $\mathcal{F}$ be a cyclic Hamilton cycle decomposition of $T_n$. For any $\sigma \in \mathcal{F}$, let $d(\sigma) \ge 1$ be the minimal period of $\sigma$ under $\tr$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $d(\sigma) \mid n$ and $1 \le d(\sigma) \le m = (n-1)/2$.
+  \item If $\sigma \in \mathcal{F}$ contains the arc $(0, a)$ where $a \mid n$ and $1 < a \le m$, then $d(\sigma) \nmid a$.
+  \item If $\sigma, \tau \in \mathcal{F}$ satisfy $d(\sigma) \neq d(\tau)$, then the sets of outgoing arcs from $0$ of $\{\tr^i(\sigma) : 0 \le i < d(\sigma)\}$ and $\{\tr^j(\tau) : 0 \le j < d(\tau)\}$ are disjoint.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $\tr^n(\sigma)(x) = \sigma(x - n) + n = \sigma(x)$, we have $d(\sigma) \mid n$.
+The $d(\sigma)$ cycles $\tr^j(\sigma) \in \mathcal{F}$ ($0 \le j < d(\sigma)$) are pairwise distinct.
+Because each arc leaving $0$ belongs to a unique cycle in $\mathcal{F}$, the vertices $\tr^j(\sigma)(0)$ ($0 \le j < d(\sigma)$) are pairwise distinct elements of $N^+(0) = \{1, \dots, m\}$, whence $d(\sigma) \le m$.
+
+(ii) Suppose for contradiction that $d(\sigma) \mid a$.
+Then $\tr^a(\sigma) = \sigma$, so $\sigma(x + a) = \sigma(x) + a$ for all $x \in \Z_n$.
+Since $\sigma(0) = a$, induction on $j \ge 0$ gives $\sigma(ja) = (j+1)a$ and therefore $\sigma^j(0) = ja$ in $\Z_n$.
+Setting $r = n/a$, we obtain $\sigma^r(0) = ra = n \equiv 0 \pmod n$.
+Because $\sigma$ is an $n$-cycle on $\Z_n$, we must have $n \mid r = n/a$, forcing $a = 1$, a contradiction.
+
+(iii) Conjugation by $\alpha$ commutes with $\tr$, so every element of the $\tr$-orbit of $\sigma$ has minimal period $d(\sigma)$.
+If $\tr^i(\sigma)(0) = \tr^j(\tau)(0)$, uniqueness of the cycle in $\mathcal{F}$ through that arc gives $\tr^i(\sigma) = \tr^j(\tau)$, forcing $d(\sigma) = d(\tau)$, a contradiction.
+\end{proof}
+
+% ============================================================================
+\section{Non-Existence for Prime Powers, $T_{15}$, and $T_{21}$}\label{sec:nonexist}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:nonexist} in three short parts, each verifiable directly by hand.
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonexist}\textup{(i)} (Odd prime powers)]
+Let $n = p^k$ with $p \ge 3$ prime and $k \ge 2$, and suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_n$.
+Put $a = p^{k-1}$. Since $p \ge 3$ and $k \ge 2$, we have $a > 1$ and $2a < 3a \le pa = n$, so $1 < a \le (n-1)/2 = m$.
+Let $\sigma \in \mathcal{F}$ be the unique cycle containing the arc $(0, a)$.
+By Lemma~\ref{lem:div-excl}(i)--(ii), its minimal translation period $d = d(\sigma)$ satisfies $d \mid p^k$, $d \le (p^k - 1)/2 < p^k$, and $d \nmid p^{k-1}$.
+This is impossible, because every proper divisor of $p^k$ divides $p^{k-1}$.
+\end{proof}
+
+Before treating $T_{15}$ and $T_{21}$, we isolate a simple observation for period-$3$ cycles.
+
+\begin{lemma}\label{lem:period3}
+Suppose $3 \mid n$ and $\sigma \in \mathcal{F}$ is a Hamilton cycle in a cyclic Hamilton cycle decomposition of $T_n$ with $d(\sigma) = 3$.
+Then there exist pairwise distinct $s_0, s_1, s_2 \in \{1, \dots, m\}$ such that
+\[
+  \sigma(x) = x + s_{x \bmod 3} \qquad\text{for all } x \in \Z_n,
+\]
+with $s_0 = \sigma(0)$, and the three outgoing arcs from $0$ of $\sigma, \tr(\sigma), \tr^2(\sigma)$ are $s_0, s_2, s_1$ respectively.
+Moreover, $s_0 \equiv s_1 \equiv s_2 \not\equiv 0 \pmod 3$.
+\end{lemma}
+
+\begin{proof}
+Since $d(\sigma) = 3$, $\sigma(x + 3) = \sigma(x) + 3$ for all $x \in \Z_n$, so the displacement $x \mapsto \sigma(x) - x$ depends only on $x \bmod 3$.
+Writing $s_r = \operatorname{val}(\sigma(r) - r) \in \{1, \dots, m\}$ for $r \in \{0, 1, 2\}$, we have $\sigma(x) = x + s_{x \bmod 3}$ and
+\[
+  \tr^0(\sigma)(0) = s_0,\qquad
+  \tr^1(\sigma)(0) = \sigma(-1) + 1 = \sigma(2) - 2 = s_2,\qquad
+  \tr^2(\sigma)(0) = \sigma(-2) + 2 = \sigma(1) - 1 = s_1.
+\]
+Because $\sigma, \tr(\sigma), \tr^2(\sigma)$ are distinct members of $\mathcal{F}$, $s_0, s_1, s_2$ are pairwise distinct.
+Finally, $\sigma$ induces the map $\bar\sigma(r) = r + s_r \pmod 3$ on $\Z_3$.
+Because $\sigma$ is a single $n$-cycle and $3 \mid n$, $\bar\sigma$ must be a single $3$-cycle on $\Z_3$ (otherwise the preimage in $\Z_n$ of any proper $\bar\sigma$-invariant subset of $\Z_3$ would be a proper $\sigma$-invariant subset of $\Z_n$).
+The only $3$-cycles on $\Z_3$ are the two translations $r \mapsto r + 1$ and $r \mapsto r + 2$, whence $s_0 \equiv s_1 \equiv s_2 \equiv 1$ or $2 \pmod 3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonexist}\textup{(ii)} ($n = 15$)]
+Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_{15}$ (where $m = 7$).
+Let $\sigma \in \mathcal{F}$ be the cycle through $(0, 5)$.
+By Lemma~\ref{lem:div-excl}(i)--(ii), $d(\sigma) \mid 15$, $d(\sigma) \le 7$, and $d(\sigma) \nmid 5$, which forces $d(\sigma) = 3$.
+By Lemma~\ref{lem:period3}, $s_0 = 5$, $s_1$, and $s_2$ are three pairwise distinct elements of $\{1, \dots, 7\}$ all congruent to $5 \equiv 2 \pmod 3$.
+However, $\{1, \dots, 7\} \cap (3\Z + 2) = \{2, 5\}$ has cardinality $2 < 3$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nonexist}\textup{(iii)} ($n = 21$)]
+Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_{21}$ (where $m = 10$).
+The divisors of $21$ at most $10$ are $\{1, 3, 7\}$.
+Let $\sigma \in \mathcal{F}$ be the cycle through $(0, 7)$, and let $\tau \in \mathcal{F}$ be the cycle through $(0, 3)$.
+By Lemma~\ref{lem:div-excl}(i)--(ii):
+\begin{itemize}
+  \item $d(\sigma) \in \{1, 3, 7\}$ and $d(\sigma) \nmid 7$, so $d(\sigma) = 3$;
+  \item $d(\tau) \in \{1, 3, 7\}$ and $d(\tau) \nmid 3$, so $d(\tau) = 7$.
+\end{itemize}
+By Lemma~\ref{lem:period3} applied to $\sigma$ (with $s_0 = 7 \equiv 1 \pmod 3$), the three outgoing arcs from $0$ of $\sigma, \tr(\sigma), \tr^2(\sigma)$ are $7, s_2, s_1 \in \{1, \dots, 10\}$ pairwise distinct with $s_1 \equiv s_2 \equiv 1 \pmod 3$.
+Since $\{1, \dots, 10\} \cap (3\Z + 1) = \{1, 4, 7, 10\}$, the unordered pair $\{s_1, s_2\}$ must be one of only three possibilities:
+\[
+  \{s_1, s_2\} \in \bigl\{\,\{1, 4\},\; \{1, 10\},\; \{4, 10\}\,\bigr\}.
+\]
+
+On the other hand, let $c_j = \operatorname{val}(\tr^j(\tau)(0)) \in \{1, \dots, 10\}$ for $0 \le j \le 6$.
+Because $d(\sigma) = 3 \neq 7 = d(\tau)$, Lemma~\ref{lem:div-excl}(iii) implies that the $3$ outgoing arcs $\{7, s_1, s_2\}$ of the $\tr$-orbit of $\sigma$ and the $7$ outgoing arcs $\{c_0, \dots, c_6\}$ of the $\tr$-orbit of $\tau$ are disjoint; since $3 + 7 = 10 = m$, their union is all of $\{1, \dots, 10\}$.
+Summing over all $10$ arc lengths yields
+\begin{equation}\label{eq:t21-total}
+  7 + s_1 + s_2 + \sum_{j=0}^{6} c_j = \sum_{i=1}^{10} i = 55.
+\end{equation}
+Now $d(\tau) = 7$ implies $\tau(x + 7) = \tau(x) + 7$ for all $x \in \Z_{21}$, so the displacement $x \mapsto \tau(x) - x$ is constant on each coset $-j + 7\Z_{21}$ (of size $3$), taking the value $\tau(-j) - (-j) = \tr^j(\tau)(0) \equiv c_j \pmod{21}$.
+Because $\tau$ is a bijection on $\Z_{21}$,
+\[
+  0 = \sum_{x \in \Z_{21}} \bigl(\tau(x) - x\bigr) \equiv 3 \sum_{j=0}^{6} c_j \pmod{21},
+\]
+which implies $\sum_{j=0}^{6} c_j \equiv 0 \pmod 7$.
+Reducing~\eqref{eq:t21-total} modulo $7$ gives
+\[
+  s_1 + s_2 \equiv 55 \equiv 6 \pmod 7.
+\]
+We now inspect all three candidate pairs $\{s_1, s_2\}$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $\{s_1, s_2\} = \{1, 4\}$: $s_1 + s_2 = 5 \not\equiv 6 \pmod 7$;
+  \item $\{s_1, s_2\} = \{1, 10\}$: $s_1 + s_2 = 11 \equiv 4 \not\equiv 6 \pmod 7$;
+  \item $\{s_1, s_2\} = \{4, 10\}$: $s_1 + s_2 = 14 \equiv 0 \not\equiv 6 \pmod 7$ (moreover, $s_0 + s_1 + s_2 = 7 + 4 + 10 = 21 \equiv 0 \pmod{21}$, so $\sigma^3(0) = 0$, directly contradicting that $\sigma$ is a $21$-cycle).
+\end{enumerate}
+Every candidate fails, so $T_{21}$ admits no cyclic Hamilton cycle decomposition.
+\end{proof}
+
+% ============================================================================
+\section{The Infinite Family $T_{3q}$ ($q \ge 11$)}\label{sec:3q}
+% ============================================================================
+
+In this section we prove Theorem~\ref{thm:3q}.
+The necessity of $q \ge 11$ already follows from Theorem~\ref{thm:nonexist}: for odd primes $q < 11$ we have $q \in \{3, 5, 7\}$, corresponding to $3q \in \{9 = 3^2, 15, 21\}$.
+It therefore suffices to construct a cyclic Hamilton cycle decomposition of $T_{3q}$ for every prime $q \ge 11$.
+
+Throughout this section, let $q = 2k + 1 \ge 11$ be prime, so $k \ge 5$, $3 \nmid q$, and $r_0 := q \bmod 3 \in \{1, 2\}$.
+The arc lengths of $T_{3q}$ are $\{1, 2, \dots, 3k + 1\}$, and the non-unit arc lengths (those with $\gcd(a, 3q) > 1$) are precisely the $k$ multiples of $3$ in $\{3, 6, \dots, 3k\}$ together with the single multiple $q = 2k + 1$ of $q$.
+We cover them with two good blocks: a small block $B_3$ of size $3$ (covering $q$) and a large block $B_q$ of size $q$ (covering $3, 6, \dots, 3k$).
+
+\subsection{The Universal Zig-Zag Walk $T_3$}\label{subsec:T3}
+
+For any integer $k \ge 1$, define a map $T_3 : \{0, 1, \dots, 2k\} \to \{0, 1, \dots, 2k\}$ by
+\begin{equation}\label{eq:T3-def}
+  T_3(x) = \begin{cases}
+    k - x & \text{if } 0 \le x \le k \text{ and } 2x < k, \\
+    x + k & \text{if } x = \lfloor (k+1)/2 \rfloor, \\
+    k + 1 - x & \text{if } \lfloor (k+1)/2 \rfloor < x \le k, \\
+    3k + 1 - x & \text{if } k < x \le \lfloor 3k/2 \rfloor, \\
+    3k - x & \text{if } \lfloor 3k/2 \rfloor < x < 2k, \\
+    0 & \text{if } x = 2k.
+  \end{cases}
+\end{equation}
+Notice that the first three cases partition $\{0, \dots, k\}$ cleanly (since $2x < k \iff x < \lfloor (k+1)/2 \rfloor$), and the last three cases partition $\{k+1, \dots, 2k\}$.
+
+\begin{lemma}[Zig-Zag Cycle Lemma]\label{lem:T3}
+For every $k \ge 1$, $T_3$ is a single $(2k+1)$-cycle on $\{0, 1, \dots, 2k\}$.
+Explicitly, $T_3^t(0) = P(t)$ for $0 \le t \le 2k$ and $T_3^{2k+1}(0) = 0$, where
+\[
+  P(t) = \begin{cases}
+    t/2 & \text{if } t \le k \text{ and } t \text{ is even}, \\
+    k - (t-1)/2 & \text{if } t \le k \text{ and } t \text{ is odd}, \\
+    2k - (2k - t)/2 & \text{if } t > k \text{ and } 2k - t \text{ is even}, \\
+    k + 1 + (2k - t - 1)/2 & \text{if } t > k \text{ and } 2k - t \text{ is odd}.
+  \end{cases}
+\]
+Moreover, the multiset of coordinate displacements $\Delta(x) := T_3(x) - x \pmod{2k+1}$ as $x$ ranges over $\{0, \dots, 2k\}$ consists of:
+\begin{itemize}
+  \item $+j$ for each $j \in \{1, \dots, k\}$ (from $2x < k$ with $j = k - 2x$, and $k < x \le \lfloor 3k/2 \rfloor$ with $j = 3k + 1 - 2x$);
+  \item $-v$ for each $v \in \{1, \dots, k-1\}$ (from $\lfloor (k+1)/2 \rfloor < x \le k$ with $v = 2x - (k+1)$, and $\lfloor 3k/2 \rfloor < x < 2k$ with $v = 2x - 3k$);
+  \item one extra $+k$ (at $x = \lfloor (k+1)/2 \rfloor$) and one extra $+1$ (at $x = 2k$).
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+One checks directly from~\eqref{eq:T3-def} that $P(0) = 0$, $T_3(P(t)) = P(t+1)$ for all $0 \le t < 2k$, and $T_3(P(2k)) = T_3(2k) = 0$:
+\begin{itemize}
+  \item For $0 \le t < k$ with $t = 2j$ even, $P(t) = j$ satisfies $2j < k$, so $T_3(j) = k - j = P(2j+1)$.
+  \item For $0 \le t < k$ with $t = 2j+1$ odd, $P(t) = k - j > \lfloor (k+1)/2 \rfloor$ (since $2j + 1 < k \implies 2(k-j) > k + 1$), so $T_3(k-j) = j + 1 = P(2j+2)$.
+  \item At $t = k$, $P(k) = \lfloor (k+1)/2 \rfloor$ (for both parities of $k$), so $T_3(P(k)) = \lfloor (k+1)/2 \rfloor + k$. Putting $u = 2k - (k+1) = k - 1$: if $k$ is odd then $u$ is even and $P(k+1) = 2k - (k-1)/2 = (3k+1)/2 = \lfloor (k+1)/2 \rfloor + k$; if $k$ is even then $u$ is odd and $P(k+1) = k + 1 + (k-2)/2 = 3k/2 = \lfloor (k+1)/2 \rfloor + k$.
+  \item For $k < t < 2k$, write $u = 2k - t \in \{1, \dots, k-1\}$.
+  If $u = 2j$ is even ($j \ge 1$), then $P(t) = 2k - j$ satisfies $3k < 2(2k - j) < 4k$, so $T_3(2k-j) = k + j = k + 1 + (u - 2)/2 = P(t+1)$ (since $2k - (t+1) = 2j - 1$ is odd).
+  If $u = 2j + 1$ is odd ($j \ge 0$), then $P(t) = k + 1 + j$ satisfies $k < k + 1 + j \le \lfloor 3k/2 \rfloor$, so $T_3(k+1+j) = 2k - j = P(t+1)$ (since $2k - (t+1) = 2j$ is even).
+\end{itemize}
+Intuitively, $P$ zig-zags inward across $\{0, \dots, k\}$ from $\{0, k\}$ to the midpoint $\lfloor (k+1)/2 \rfloor$, jumps by $+k$ to the center of $\{k+1, \dots, 2k\}$, zig-zags outward to $2k$, and closes via $2k \to 0$.
+Every $y \in \{0, \dots, 2k\}$ appears once as $P(t)$ (explicitly $t = 2y$ if $2y \le k$; $t = 2(k-y)+1$ if $k < 2y \le 2k$; $t = 2y - 2k$ if $3k < 2y \le 4k$; and $t = 4k - 2y + 1$ if $2k < 2y \le 3k$).
+Finally, the two positive branches produce $k - 2x$ (all $j \in \{1, \dots, k\}$ with $j \equiv k \pmod 2$) and $3k + 1 - 2x$ (all $j \in \{1, \dots, k\}$ with $j \equiv k + 1 \pmod 2$), hitting each $j \in \{1, \dots, k\}$ exactly once; similarly, the two negative branches produce $2x - (k+1)$ ($v \equiv k - 1 \pmod 2$) and $2x - 3k$ ($v \equiv k \pmod 2$), hitting each $v \in \{1, \dots, k-1\}$ exactly once.
+\end{proof}
+
+\subsection{The Two Blocks for $T_{3q}$}\label{subsec:3q-blocks}
+
+\subsubsection*{Small block $B_3$ (size $3$).}
+Define $t : \Z_3 \to \{1, \dots, 3k+1\}$ by
+\[
+  t(0) = q, \qquad t(1) = r_0, \qquad t(2) = r_0 + 3,
+\]
+where $r_0 = q \bmod 3 \in \{1, 2\}$.
+
+\begin{lemma}\label{lem:tBlock}
+For every prime $q = 2k+1 \ge 11$, $B_3 = (3, t)$ is a good block for $T_{3q}$ covering $q$.
+\end{lemma}
+
+\begin{proof}
+Since $1 \le r_0 < r_0 + 3 \le 5 < 11 \le q = 2k + 1 \le 3k + 1$, the values $t(0), t(1), t(2)$ are pairwise distinct and lie in $\{1, \dots, 3k+1\}$.
+Because $t(0) \equiv t(1) \equiv t(2) \equiv r_0 \not\equiv 0 \pmod 3$, the projected map $\tau_{B_3}(r) = r + r_0$ is a $3$-cycle on $\Z_3$.
+Finally, $S(B_3) = q + 2r_0 + 3 \equiv 3r_0 + 3 \equiv 0 \pmod 3$, and $0 < S(B_3)/3 = (q + 2r_0 + 3)/3 \le (q + 7)/3 < q$ (as $2q \ge 22 > 7$), so $q \nmid (S(B_3)/3)$ and therefore $\gcd(S(B_3), 3q) = 3$.
+\end{proof}
+
+\subsubsection*{Large block $B_q$ (size $q$).}
+Since $3 \nmid q$, multiplication by $3$ is a bijection on $\Z_q$: every residue $r \in \Z_q$ has a unique coordinate $x(r) \in \{0, 1, \dots, 2k\}$ with $3x(r) \equiv r \pmod q$.
+For a boolean parameter $b \in \{\mathrm{false}, \mathrm{true}\}$ (used to flip a single representative when $k \ge 8$) and $1 \le v \le k - 1$, define
+\begin{equation}\label{eq:negArc3}
+  \negArc(k, b, v) = \begin{cases}
+    r_0 + 6 & \text{if } b = \mathrm{true} \text{ and } 3v + r_0 + 6 = q, \\
+    q - 3v & \text{otherwise, if } 3v \le k, \\
+    2q - 3v & \text{otherwise (i.e., } 3v > k\text{)}.
+  \end{cases}
+\end{equation}
+Now define the arc-length map $G(k, b, x)$ for $x \in \{0, 1, \dots, 2k\}$ by
+\begin{equation}\label{eq:G3}
+  G(k, b, x) = \begin{cases}
+    3(k - 2x) & \text{if } x \le k \text{ and } 2x < k, \\
+    k - 1 & \text{if } x = \lfloor (k+1)/2 \rfloor, \\
+    \negArc\bigl(k, b, 2x - (k+1)\bigr) & \text{if } \lfloor (k+1)/2 \rfloor < x \le k, \\
+    3(3k + 1 - 2x) & \text{if } k < x \le \lfloor 3k/2 \rfloor, \\
+    \negArc(k, b, 2x - 3k) & \text{if } \lfloor 3k/2 \rfloor < x < 2k, \\
+    q + 3 & \text{if } x = 2k,
+  \end{cases}
+\end{equation}
+and set $B_q(b) = (q, s_b)$ where $s_b(r) = G(k, b, x(r))$.
+
+\begin{lemma}[Modular Partition and Injectivity for $T_{3q}$]\label{lem:G3-props}
+Let $q = 2k + 1 \ge 11$ be prime, and suppose either $b = \mathrm{false}$ or ($b = \mathrm{true}$ and $k \ge 8$). Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $G(k, b, x) + 3x \equiv 3\,T_3(x) \pmod q$ for every $0 \le x \le 2k$.
+  \item $1 \le G(k, b, x) \le 3k + 1$ for every $0 \le x \le 2k$.
+  \item $G(k, b, \cdot)$ is injective on $\{0, 1, \dots, 2k\}$, its image is disjoint from $\{q, r_0, r_0 + 3\}$, and its image contains $\{3, 6, \dots, 3k\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) On the positive-step branches, $G(k, b, x) = 3(T_3(x) - x)$.
+On the negative-step branches, $\negArc(k, b, v) \in \{q - 3v, 2q - 3v\}$ (noting $r_0 + 6 = q - 3v$ when $3v + r_0 + 6 = q$), so $\negArc(k, b, v) \equiv -3v = 3(T_3(x) - x) \pmod q$.
+At $x = \lfloor (k+1)/2 \rfloor$, $T_3(x) - x = k$, and $G(k, b, x) = k - 1 = 3k - q \equiv 3k \pmod q$.
+At $x = 2k$, $T_3(2k) - 2k = -2k \equiv 1 \pmod q$, and $G(k, b, 2k) = q + 3 \equiv 3 \pmod q$.
+
+(ii)--(iii) By Lemma~\ref{lem:T3}, the positive branches yield $\{3j : 1 \le j \le k\}$ bijectively and the negative branches use each $v \in \{1, \dots, k-1\}$ exactly once.
+We partition all arc lengths of $B_q(b)$ and $B_3$ according to their residue modulo $3$ (note that $2(k-1) = q - 3 \equiv r_0 \pmod 3$, so $k - 1 \equiv 2r_0 \equiv -r_0 \pmod 3$; and since $r_0 \in \{1, 2\}$, the three classes $0, r_0, -r_0 \pmod 3$ are distinct):
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Class mod $3$ & Source & Values & Interval \\
+\midrule
+$0 \pmod 3$ & $B_q$ (pos.\ steps) & $3j$ ($1 \le j \le k$) & $[3,\, 3k]$ \\
+\addlinespace[4pt]
+$r_0 \pmod 3$ & $B_3$ & $r_0,\; r_0 + 3$ & $[1,\, 5]$ \\
+              & $B_q$ (flip, $k \ge 8$) & $r_0 + 6$ (if $b=\mathrm{true}$) & $[7,\, 8]$ \\
+              & $B_q$ ($\negArc$, $3v \le k$) & $q - 3v$ ($1 \le v \le \lfloor k/3 \rfloor$) & $[k+1,\, 2k-2]$ \\
+              & $B_3$ & $q = 2k+1$ & $\{2k+1\}$ \\
+              & $B_q$ ($x = 2k$) & $q + 3 = 2k+4$ & $\{2k+4\}$ \\
+\addlinespace[4pt]
+$-r_0 \pmod 3$ & $B_q$ ($x = \lfloor(k+1)/2\rfloor$) & $k - 1$ & $\{k-1\}$ \\
+               & $B_q$ ($\negArc$, $3v > k$) & $2q - 3v$ ($\lfloor k/3 \rfloor < v \le k-1$, $v \neq v_0$ if flipped) & $[k+5,\, 3k+1]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Within each residue class, the intervals are strictly separated and contained in $[1, 3k+1]$:
+\begin{itemize}
+  \item In class $0 \pmod 3$: $3 \le 3j \le 3k < 3k+1$, strictly increasing in $j$, covering all multiples of $3$ in $[1, 3k+1]$ and disjoint from $B_3$.
+  \item In class $r_0 \pmod 3$: for $k \ge 5$, we have $r_0 < r_0 + 3 \le 5 < 6 \le k + 1 \le q - 3\lfloor k/3 \rfloor < \dots < q - 3 = 2k - 2 < q = 2k + 1 < q + 3 = 2k + 4 \le 3k + 1$.
+  When $b = \mathrm{true}$ and $k \ge 8$, the flipped value $r_0 + 6 \in \{7, 8\}$ sits strictly between $r_0 + 3 \le 5$ and $k + 1 \ge 9$, and the flipped index $v_0 = (q - r_0 - 6)/3$ satisfies $3v_0 = 2k - r_0 - 5 > k$ (since $k \ge 8 > r_0 + 5$) and $v_0 \le k - 1$ (since $2k - r_0 - 5 \le 3k - 3$), so $v_0$ indeed lies in the $3v > k$ range and replaces $2q - 3v_0$ by $q - 3v_0 = r_0 + 6$.
+  \item In class $-r_0 \pmod 3$: $1 \le k - 1$ (since $k \ge 5$), and for $\lfloor k/3 \rfloor < v \le k - 1$ we have $3v \ge k + 1$ and $3v \le 3k - 3$, hence
+  \[
+    k - 1 < k + 5 = 2q - 3(k-1) \le 2q - 3v \le 2q - (k + 1) = 3k + 1,
+  \]
+  strictly decreasing in $v$, and $B_3$ has no elements in class $-r_0 \pmod 3$.
+\end{itemize}
+Because all entries within each class lie in pairwise disjoint, strictly monotone intervals inside $[1, 3k+1]$, both~(ii) and~(iii) follow immediately.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:3q}]
+Necessity holds by Theorem~\ref{thm:nonexist}. For sufficiency, let $q = 2k + 1 \ge 11$ be prime ($k \ge 5$).
+First we choose $b \in \{\mathrm{false}, \mathrm{true}\}$ such that $3 \nmid \sum_{x=0}^{2k} G(k, b, x)$:
+\begin{itemize}
+  \item If $k = 5$ ($q = 11$, $r_0 = 2$), direct evaluation of~\eqref{eq:G3} with $b = \mathrm{false}$ gives
+  \[
+    \bigl(G(5, \mathrm{false}, x)\bigr)_{x=0}^{10} = (15, 9, 3, 4, 16, 10, 12, 6, 8, 13, 14),
+  \]
+  whose sum is $110 = 10 \cdot 11 \equiv 2 \not\equiv 0 \pmod 3$.
+  \item If $k = 6$ ($q = 13$, $r_0 = 1$), direct evaluation with $b = \mathrm{false}$ gives
+  \[
+    \bigl(G(6, \mathrm{false}, x)\bigr)_{x=0}^{12} = (18, 12, 6, 5, 10, 17, 11, 15, 9, 3, 7, 14, 16),
+  \]
+  whose sum is $143 = 11 \cdot 13 \equiv 2 \not\equiv 0 \pmod 3$.
+  \item Note $k = 7$ gives $q = 15$, which is composite. For every prime $q \ge 17$, we have $k \ge 8$.
+  As noted in the proof of Lemma~\ref{lem:G3-props}, $v_0 = (q - r_0 - 6)/3$ satisfies $\lfloor k/3 \rfloor < v_0 \le k - 1$, so by Lemma~\ref{lem:T3} there is a unique coordinate $x_0 \in \{0, \dots, 2k\}$ realizing the negative step $-v_0$.
+  At $x = x_0$, $G(k, \mathrm{false}, x_0) = 2q - 3v_0 = (q - 3v_0) + q = G(k, \mathrm{true}, x_0) + q$, while $G(k, \mathrm{false}, x) = G(k, \mathrm{true}, x)$ for all $x \neq x_0$.
+  Hence
+  \[
+    \sum_{x=0}^{2k} G(k, \mathrm{false}, x) = \sum_{x=0}^{2k} G(k, \mathrm{true}, x) + q.
+  \]
+  Since $3 \nmid q$, at least one of $b \in \{\mathrm{false}, \mathrm{true}\}$ yields a sum not divisible by $3$.
+\end{itemize}
+With this choice of $b$, Lemma~\ref{lem:G3-props}(i) shows that $\tau_{B_q(b)}(3x) = 3\,T_3(x)$ in $\Z_q$, so $\tau_{B_q(b)}$ is conjugate via $x \mapsto 3x$ to the $(2k+1)$-cycle $T_3$ of Lemma~\ref{lem:T3}.
+Thus $B_q(b)$ satisfies~(B2), whence $q \mid S(B_q(b))$; combined with $3 \nmid S(B_q(b))$, we obtain $\gcd(S(B_q(b)), 3q) = q$, i.e.~(B3).
+Condition~(B1) and range membership hold by Lemma~\ref{lem:G3-props}(ii)--(iii), so $B_q(b)$ is a good block.
+By Lemmas~\ref{lem:tBlock} and~\ref{lem:G3-props}(iii), $B_q(b)$ and $B_3$ are disjoint good blocks covering $\{3, 6, \dots, 3k\} \cup \{q\}$, which are all non-unit arc lengths of $T_{3q}$.
+Proposition~\ref{prop:assembly} therefore yields a cyclic Hamilton cycle decomposition of $T_{3q}$.
+\end{proof}
+
+% ============================================================================
+\section{The Infinite Family $T_{5q}$ ($q \ge 7$)}\label{sec:5q}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:5q}.
+Necessity of $q \ge 7$ follows from Theorem~\ref{thm:nonexist} (since $q \in \{3, 5\}$ gives $5q \in \{15, 25 = 5^2\}$).
+For sufficiency, let $q = 2k + 1 \ge 7$ be prime, so $k \ge 3$ and $5 \nmid q$.
+The arc lengths of $T_{5q}$ are $\{1, 2, \dots, 5k + 2\}$, and the non-unit arc lengths are the $k$ multiples of $5$ in $\{5, 10, \dots, 5k\}$ together with the two multiples $q$ and $2q$ of $q$.
+Remarkably, we reuse the exact same zig-zag walk $T_3$ from Section~\ref{subsec:T3}, and the arithmetic for $T_{5q}$ turns out to be even cleaner than for $T_{3q}$: a single unified flip works for every $k \ge 3$ without any sporadic small-prime cases.
+
+\subsection{Small Block $B_5$ (size $5$)}
+
+Since $5 \nmid q$, multiplication by $q$ is a bijection on $\Z_5$: every residue $r \in \Z_5$ is uniquely of the form $qy \bmod 5$ with $y \in \{0, 1, 2, 3, 4\}$.
+Define $s_{\mathrm{sm}} : \{0, 1, 2, 3, 4\} \to \N$ by
+\begin{equation}\label{eq:sArc}
+  s_{\mathrm{sm}}(0) = 3k + 4, \quad
+  s_{\mathrm{sm}}(1) = q, \quad
+  s_{\mathrm{sm}}(2) = q + 10, \quad
+  s_{\mathrm{sm}}(3) = 2q - 5, \quad
+  s_{\mathrm{sm}}(4) = 2q,
+\end{equation}
+where $q = 2k+1$ (so $q + 10 = 2k + 11$, $2q - 5 = 4k - 3$, $2q = 4k + 2$), and define the block $B_5 = (5, r \mapsto s_{\mathrm{sm}}(y(r)))$ where $q y(r) \equiv r \pmod 5$.
+
+\begin{lemma}\label{lem:sBlock}
+For every prime $q = 2k + 1 \ge 7$, $B_5$ is a good block for $T_{5q}$ covering $\{q, 2q\}$.
+Moreover, every arc length of $B_5$ satisfies $s_{\mathrm{sm}}(y) \ge q$ and $5 \nmid s_{\mathrm{sm}}(y)$.
+\end{lemma}
+
+\begin{proof}
+\emph{Range and lower bound.} Since $k \ge 3$:
+\begin{itemize}
+  \item $q = 2k + 1 \le 3k + 4 \le 5k + 2$;
+  \item $q < q + 10 = 2k + 11 \le 5k + 2$ (equivalent to $3k \ge 9$, tight at $k = 3$);
+  \item $q = 2k + 1 < 4k - 3 = 2q - 5 < 4k + 2 = 2q \le 5k + 2$.
+\end{itemize}
+Hence $q \le s_{\mathrm{sm}}(y) \le 5k + 2$ for all $y \in \{0, \dots, 4\}$.
+
+\emph{Residues modulo $5$ and $5$-cycle.} Notice that $2(3k + 4) = 6k + 8 = 3q + 5 \equiv 3q \pmod 5$, so multiplying by $3 \equiv 2^{-1} \pmod 5$ gives $3k + 4 \equiv 9q \equiv 4q \pmod 5$.
+Thus, modulo $5$, the five values $(s_{\mathrm{sm}}(0), \dots, s_{\mathrm{sm}}(4))$ are congruent to
+\[
+  (4q,\; q,\; q,\; 2q,\; 2q) \pmod 5.
+\]
+Since $5 \nmid q$, none of them is divisible by $5$.
+In the coordinate $y \in \Z_5$ (representing $qy \bmod 5$), the projected map $\tau_{B_5}$ sends $y \mapsto y + (4, 1, 1, 2, 2)_y \pmod 5$, which is the single $5$-cycle
+\[
+  0 \longrightarrow 4 \longrightarrow 1 \longrightarrow 2 \longrightarrow 3 \longrightarrow 0,
+\]
+establishing~(B2).
+
+\emph{Injectivity.} We already have $2k + 1 < \min(3k + 4, 2k + 11, 4k - 3, 4k + 2)$ and $\max(3k + 4, 4k - 3) < 4k + 2$ for $k \ge 3$.
+The remaining potential equalities among $\{3k+4, 2k+11, 4k-3, 4k+2\}$ are:
+\begin{itemize}
+  \item $3k + 4 = 2k + 11 \iff k = 7$ ($q = 15$, impossible since $5 \nmid q$);
+  \item $3k + 4 = 4k - 3 \iff k = 7$ ($q = 15$, impossible);
+  \item $2k + 11 = 4k - 3 \iff k = 7$ ($q = 15$, impossible);
+  \item $2k + 11 = 4k + 2 \iff 2k = 9$ (impossible in $\Z$).
+\end{itemize}
+Thus $s_{\mathrm{sm}}$ is injective, giving~(B1).
+
+\emph{Total sum.} We compute directly:
+\[
+  S(B_5) = (3k + 4) + (2k + 1) + (2k + 11) + (4k - 3) + (4k + 2) = 15k + 15 = 15(k + 1).
+\]
+Because $q = 2k + 1 \ge 7$ is prime, we have $q \nmid 3$ and $\gcd(k + 1, 2k + 1) = \gcd(k + 1, 1) = 1$, so $\gcd(3(k+1), q) = 1$ and therefore $\gcd(S(B_5), 5q) = 5$, establishing~(B3).
+\end{proof}
+
+\subsection{Large Block $B_q$ (size $q$)}
+
+Since $5 \nmid q$, every residue $r \in \Z_q$ has a unique coordinate $x_5(r) \in \{0, 1, \dots, 2k\}$ with $5x_5(r) \equiv r \pmod q$.
+For $1 \le v \le k - 1$, let $\negArcFive(k, v)$ be the unique representative of $-5v \pmod q$ in $\{1, \dots, q - 1\}$; explicitly, since $0 < 5v \le 5(k-1) < 3(2k+1) = 3q$ and $5 \nmid q$,
+\begin{equation}\label{eq:negArc5}
+  \negArcFive(k, v) = \begin{cases}
+    q - 5v & \text{if } 5v < q, \\
+    2q - 5v & \text{if } q < 5v < 2q, \\
+    3q - 5v & \text{if } 2q < 5v < 3q.
+  \end{cases}
+\end{equation}
+For a boolean parameter $e \in \{\mathrm{false}, \mathrm{true}\}$, define $G_5(k, e, x)$ for $x \in \{0, 1, \dots, 2k\}$ by
+\begin{equation}\label{eq:G5}
+  G_5(k, e, x) = \begin{cases}
+    5(k - 2x) & \text{if } x \le k \text{ and } 2x < k, \\
+    k - 2 & \text{if } x = \lfloor (k+1)/2 \rfloor \text{ and } e = \mathrm{false}, \\
+    3k - 1 & \text{if } x = \lfloor (k+1)/2 \rfloor \text{ and } e = \mathrm{true}, \\
+    \negArcFive\bigl(k, 2x - (k+1)\bigr) & \text{if } \lfloor (k+1)/2 \rfloor < x \le k, \\
+    5(3k + 1 - 2x) & \text{if } k < x \le \lfloor 3k/2 \rfloor, \\
+    \negArcFive(k, 2x - 3k) & \text{if } \lfloor 3k/2 \rfloor < x < 2k, \\
+    q + 5 & \text{if } x = 2k,
+  \end{cases}
+\end{equation}
+and set $B_q^{(5)}(e) = (q, r \mapsto G_5(k, e, x_5(r)))$.
+
+\begin{lemma}[Properties of $G_5$ and Collision Analysis]\label{lem:G5-props}
+Let $q = 2k + 1 \ge 7$ be prime ($k \ge 3$, $5 \nmid q$) and $e \in \{\mathrm{false}, \mathrm{true}\}$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $G_5(k, e, x) + 5x \equiv 5\,T_3(x) \pmod q$ for every $0 \le x \le 2k$.
+  \item $1 \le G_5(k, e, x) \le 5k + 2$ for every $0 \le x \le 2k$.
+  \item $G_5(k, e, \cdot)$ is injective on $\{0, 1, \dots, 2k\}$, its image is disjoint from $s_{\mathrm{sm}}(\{0,1,2,3,4\})$, and its image contains $\{5, 10, \dots, 5k\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The positive branches satisfy $G_5(k, e, x) = 5(T_3(x) - x)$, and the negative branches satisfy $\negArcFive(k, v) \equiv -5v = 5(T_3(x) - x) \pmod q$.
+At $x = \lfloor (k+1)/2 \rfloor$, $T_3(x) - x = k$, and both $k - 2 = 5k - 2q$ and $3k - 1 = (k - 2) + q = 5k - q$ are congruent to $5k \pmod q$.
+At $x = 2k$, $T_3(2k) - 2k \equiv 1 \pmod q$ and $q + 5 \equiv 5 \pmod q$.
+
+(ii) Since $k \ge 3$: $5j \in [5, 5k]$; $\negArcFive(k, v) \in [1, q - 1] = [1, 2k]$; $1 \le k - 2 < 3k - 1 < 5k + 2$; and $q + 5 = 2k + 6 \le 5k + 2$ (since $3k \ge 9 > 4$).
+
+(iii) By Lemma~\ref{lem:T3}, the positive branches cover $\{5, 10, \dots, 5k\}$ bijectively and the negative branches use each $v \in \{1, \dots, k-1\}$ once.
+Let $a_e$ denote the value at $x = \lfloor (k+1)/2 \rfloor$, so $a_{\mathrm{false}} = k - 2$ and $a_{\mathrm{true}} = 3k - 1$.
+
+\emph{Step 1: Divisibility by $5$.}
+For every $v \in \{1, \dots, k-1\}$, $\negArcFive(k, v) = c_v q - 5v \equiv c_v q \not\equiv 0 \pmod 5$ (since $c_v \in \{1, 2, 3\}$ and $5 \nmid q$).
+Also $q + 5 \equiv q \not\equiv 0 \pmod 5$, $2(k-2) = q - 5 \equiv q \not\equiv 0 \pmod 5$, and $2(3k-1) = 3q - 5 \equiv 3q \not\equiv 0 \pmod 5$.
+By Lemma~\ref{lem:sBlock}, no element of $B_5$ is divisible by $5$ either.
+Hence the multiples $\{5, 10, \dots, 5k\}$ are completely disjoint from all other entries of $G_5$ and from $B_5$.
+
+\emph{Step 2: Injectivity among the non-multiples of $5$ in $G_5$.}
+\begin{itemize}
+  \item \emph{Distinctness of $\negArcFive(k, v)$ ($1 \le v \le k-1$)}: If $\negArcFive(k, v_1) = \negArcFive(k, v_2)$, then $-5v_1 \equiv -5v_2 \pmod q$, so $v_1 \equiv v_2 \pmod q$ (as $5 \nmid q$), forcing $v_1 = v_2$ since $1 \le v_1, v_2 < q$.
+  \item \emph{$q + 5$ vs.\ $\negArcFive$}: $q + 5 > q - 1 \ge \negArcFive(k, v)$.
+  \item \emph{$a_e$ vs.\ $\negArcFive$}: If $e = \mathrm{true}$, then $a_{\mathrm{true}} = 3k - 1 \ge 2k + 2 = q + 1 > q - 1 \ge \negArcFive(k, v)$ (since $k \ge 3$).
+  If $e = \mathrm{false}$ and $k - 2 = \negArcFive(k, v)$, reducing modulo $q$ gives $5k \equiv -5v \pmod q$, so $k + v \equiv 0 \pmod q$ (as $5 \nmid q$); however $1 \le v \le k - 1$ implies $k + 1 \le k + v \le 2k - 1 < q$, impossible.
+  \item \emph{$a_e$ vs.\ $q + 5$}: $k - 2 < 2k + 6$ always, and $3k - 1 = 2k + 6 \iff k = 7$ ($q = 15$, ruled out by $5 \nmid q$).
+\end{itemize}
+Thus $G_5(k, e, \cdot)$ is injective on $\{0, 1, \dots, 2k\}$.
+
+\emph{Step 3: Disjointness from $B_5 = \{3k+4, 2k+1, 2k+11, 4k-3, 4k+2\}$.}
+By Lemma~\ref{lem:sBlock}, every element of $B_5$ is at least $q = 2k + 1$, whereas every $\negArcFive(k, v)$ and $k - 2$ are strictly less than $q$.
+Thus the only entries of $G_5$ that could possibly collide with $B_5$ are $q + 5 = 2k + 6$ and (when $e = \mathrm{true}$) $3k - 1$.
+Equating each to the five elements of $B_5$:
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Entry of $G_5$ & $= 3k + 4$ & $= 2k + 1$ & $= 2k + 11$ & $= 4k - 3$ & $= 4k + 2$ \\
+\midrule
+$2k + 6$ & $k = 2$ & impossible & impossible & $2k = 9$ & $k = 2$ \\
+$3k - 1$ & impossible & $k = 2$ & $k = 12$ & $k = 2$ & $k = -3$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every integer solution satisfies $k \in \{2, 12\}$ (corresponding to $q \in \{5, 25\}$, both divisible by $5$), and together with $k = 7$ ($q = 15$) from Step~2 and Lemma~\ref{lem:sBlock}, every potential collision in the entire $T_{5q}$ construction forces $q \in \{5, 15, 25\}$, all ruled out by $5 \nmid q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:5q}]
+Necessity holds by Theorem~\ref{thm:nonexist}.
+For sufficiency, let $q = 2k + 1 \ge 7$ be prime ($k \ge 3$, $5 \nmid q$).
+Comparing $e = \mathrm{false}$ and $e = \mathrm{true}$ in~\eqref{eq:G5}, $G_5(k, \mathrm{true}, x)$ differs from $G_5(k, \mathrm{false}, x)$ only at the single coordinate $x = \lfloor (k+1)/2 \rfloor$, where $(3k - 1) - (k - 2) = 2k + 1 = q$.
+Hence
+\[
+  \sum_{x=0}^{2k} G_5(k, \mathrm{true}, x) = \sum_{x=0}^{2k} G_5(k, \mathrm{false}, x) + q.
+\]
+Since $5 \nmid q$, at least one choice $e \in \{\mathrm{false}, \mathrm{true}\}$ yields a sum not divisible by $5$.
+By Lemma~\ref{lem:G5-props}(i), $\tau_{B_q^{(5)}(e)}(5x) = 5\,T_3(x)$ in $\Z_q$, so $\tau_{B_q^{(5)}(e)}$ is a $q$-cycle by Lemma~\ref{lem:T3}; hence $q \mid S(B_q^{(5)}(e))$ and $\gcd(S(B_q^{(5)}(e)), 5q) = q$.
+Together with Lemmas~\ref{lem:sBlock} and~\ref{lem:G5-props}(ii)--(iii), $B_q^{(5)}(e)$ and $B_5$ are disjoint good blocks covering all non-unit arc lengths $\{5, 10, \dots, 5k\} \cup \{q, 2q\}$ of $T_{5q}$.
+Proposition~\ref{prop:assembly} concludes the proof.
+\end{proof}
+
+\begin{example}[$T_{35}$, $q = 7$, $k = 3$]
+Evaluating~\eqref{eq:G5} with $e = \mathrm{false}$ gives $(G_5(3, \mathrm{false}, x))_{x=0}^6 = (15, 5, 1, 4, 10, 2, 12)$ with sum $49 = 7 \cdot 7$ ($\gcd(49, 35) = 7$), while~\eqref{eq:sArc} gives $B_5 = (13, 7, 17, 9, 14)$ with sum $60 = 15 \cdot 4$ ($\gcd(60, 35) = 5$).
+The remaining arc lengths $\{3, 6, 8, 11, 16\}$ are all coprime to $35$ and contribute five $1$-blocks.
+\end{example}
+
+\begin{proof}[Proof of Theorem~\ref{thm:min33}]
+The odd composite integers $n$ satisfying $3 \le n < 33$ are precisely
+\[
+  9 = 3^2, \quad 15, \quad 21, \quad 25 = 5^2, \quad 27 = 3^3.
+\]
+Each is excluded by Theorem~\ref{thm:nonexist}, so every odd composite $n \ge 3$ for which $T_n$ admits a cyclic Hamilton cycle decomposition satisfies $n \ge 33$.
+Conversely, $33 = 3 \cdot 11$ admits a cyclic Hamilton cycle decomposition by Theorem~\ref{thm:3q}.
+\end{proof}
+
+% ============================================================================
+\section{Machine-Checked Lean 4 Formalization}\label{sec:lean}
+% ============================================================================
+
+Every self-contained result in this paper (Theorems~\ref{thm:nonexist}--\ref{thm:min33}, Lemma~\ref{lem:block-orbit}, Proposition~\ref{prop:assembly}, and all supporting constructions) has been formally verified in Lean~4 (\texttt{v4.36.0}) atop Mathlib4 (\texttt{v4.36.0}) in the public repository
+\begin{center}
+  \url{https://github.com/HABAI182/lean4-combinatorics} \qquad (Zenodo DOI: \texttt{[DOI\_PLACEHOLDER\_AFTER\_ZENODO]}).
+\end{center}
+
+Table~\ref{tab:lean-map} summarizes the module architecture (1,958 lines total across six files in namespace \texttt{AutoMath.OpenDiscovery}) and the exact correspondence with the results of Sections~\ref{sec:prelim}--\ref{sec:5q}.
+
+\begin{table}[ht]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Lean Module & Lines & Formalized Results \\
+\midrule
+\texttt{Statement.lean} & 70 & \texttt{IsArc}, \texttt{IsHamCycle}, \texttt{IsCyclicHamDecomp}, \texttt{TargetProp}, \texttt{hypotheses\_nonvacuous} \\
+\texttt{Solution.lean} & 151 & \texttt{target\_proof} (Theorem~\ref{thm:nonexist}(i): $T_{p^k}$), \texttt{not\_all\_odd\_orders} \\
+\texttt{Sporadic.lean} & 423 & \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{no\_cyclic\_ham\_decomp\_21} (Theorem~\ref{thm:nonexist}(ii)--(iii)) \\
+\texttt{Constructive.lean} & 784 & \texttt{Block.block\_orbit\_lemma}, \texttt{exists\_decomp\_of\_blocks}, \texttt{exists\_cyclic\_ham\_decomp\_three\_mul}, \\
+ & & \texttt{exists\_cyclic\_ham\_decomp\_33}, \texttt{exists\_cyclic\_ham\_decomp\_35} \\
+\texttt{Constructive5.lean} & 422 & \texttt{exists\_cyclic\_ham\_decomp\_five\_mul} ($T_{5q}$, $q \ge 7$) \\
+\texttt{Main.lean} & 108 & \texttt{cyclic\_ham\_decomp\_three\_mul\_iff} (Theorem~\ref{thm:3q}), \texttt{cyclic\_ham\_decomp\_five\_mul\_iff} (Theorem~\ref{thm:5q}), \\
+ & & \texttt{min\_composite\_order\_33} (Theorem~\ref{thm:min33}) \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between the theorems of this paper and the Lean~4 modules in \texttt{AutoMath.OpenDiscovery}.}
+\label{tab:lean-map}
+\end{table}
+
+\subsection{Kernel Integrity and Non-Vacuity}
+
+The formalization contains zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations.
+Running \texttt{\#print axioms} on all nine top-level declarations (\texttt{hypotheses\_nonvacuous}, \texttt{target\_proof}, \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{no\_cyclic\_ham\_decomp\_21}, \texttt{exists\_cyclic\_ham\_decomp\_three\_mul}, \texttt{exists\_cyclic\_ham\_decomp\_five\_mul}, \texttt{cyclic\_ham\_decomp\_three\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_five\_mul\_iff}, and \texttt{min\_composite\_order\_33}) confirms that every theorem depends exclusively on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+In addition, \texttt{hypotheses\_nonvacuous} formally witnesses that the hypotheses of Theorem~\ref{thm:nonexist}(i) are satisfiable ($p = 3, k = 2$) and that \texttt{IsCyclicHamDecomp} is non-vacuous ($T_3$ decomposed by $\{x \mapsto x + 1\}$).
+
+% ============================================================================
+\section{Concluding Remarks and Open Problems}\label{sec:concluding}
+% ============================================================================
+
+With Corollary~\ref{cor:semiprimes} settling all odd semiprimes $n = pq$, two natural directions remain open for Problem~1.2 of~\cite{LiaoPengLiMa2026}:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{A primitive-root-free unified construction for $T_{pq}$ ($7 \le p < q$).}
+  The zig-zag walk $T_3$ of Lemma~\ref{lem:T3} handled both $T_{3q}$ and $T_{5q}$ using only linear coordinates $r \equiv px \pmod q$ and elementary modular arithmetic, avoiding primitive roots entirely.
+  It would be interesting to know whether the same walk $T_3$ (with a suitable size-$p$ small block covering $\{q, 2q, \dots, \frac{p-1}{2}q\}$) extends uniformly to all primes $7 \le p < q$, which would also yield a short self-contained Lean~4 formalization of the full semiprime classification without external dependencies.
+  \item \emph{General odd composite orders.}
+  Beyond semiprimes, the smallest unresolved composite orders are odd integers with at least three prime factors (counted with multiplicity), starting with $n = 45 = 3^2 \cdot 5$, $n = 63 = 3^2 \cdot 7$, $n = 75 = 3 \cdot 5^2$, and the smallest square-free three-prime product $n = 105 = 3 \cdot 5 \cdot 7$.
+  In view of Buratti and Del~Fra's theorem for undirected $K_n$~\cite{BurattiDelFra2004} and Theorem~\ref{thm:nonexist}, it is natural to ask whether \emph{every} odd composite $n \ge 33$ that is not a prime power admits a cyclic Hamilton cycle decomposition of $T_n$, or whether additional sporadic exceptions occur among multiples of $p^2$ such as $T_{45}$.
+\end{enumerate}
+
+\section*{Acknowledgements and AI-Assistance Disclosure}
+
+The author acknowledges the use of large language model tools (Claude and Gemini) during exploratory computational search for block-orbit patterns and during the drafting and debugging of the Lean~4 formalization.
+All mathematical arguments, proof simplifications, literature verifications, and manuscript text were independently reviewed and verified by the author, and all formal results in Theorems~\ref{thm:nonexist}--\ref{thm:min33} are independently machine-checked by the Lean~4 kernel without non-standard axioms.
+
+\begin{thebibliography}{9}
+
+\bibitem{Alspach2008}
+B.~Alspach,
+\emph{The wonderful Walecki construction},
+Bull.\ Inst.\ Combin.\ Appl.\ \textbf{52} (2008), 7--20.
+
+\bibitem{BurattiDelFra2004}
+M.~Buratti and A.~Del~Fra,
+\emph{Cyclic Hamiltonian cycle systems of the complete graph},
+Discrete Math.\ \textbf{279} (2004), no.~1--3, 107--119.
+\href{https://doi.org/10.1016/S0012-365X(03)00267-X}{doi:10.1016/S0012-365X(03)00267-X}.
+
+\bibitem{JordonMorris2009}
+H.~Jordon and J.~Morris,
+\emph{Directed cyclic Hamiltonian cycle systems of the complete symmetric digraph},
+Discrete Math.\ \textbf{309} (2009), no.~4, 784--796.
+
+\bibitem{KuhnOsthus2013}
+D.~K\"uhn and D.~Osthus,
+\emph{Hamilton decompositions of regular expanders: a proof of Kelly's conjecture for large tournaments},
+Adv.\ Math.\ \textbf{237} (2013), 62--146.
+
+\bibitem{LiaoPengLiMa2026}
+H.~Liao, Y.~Peng, G.~Li, and Y.~Ma,
+\emph{Cyclic Hamilton cycle decompositions of carousel tournaments of order $pq$},
+preprint (5 October 2026),
+\href{https://arxiv.org/abs/2610.07102}{arXiv:2610.07102}.
+
+\bibitem{Tillson1980}
+T.~W.~Tillson,
+\emph{A Hamiltonian decomposition of $K_{2m}^*$, $2m \ge 8$},
+J.\ Combin.\ Theory Ser.\ B \textbf{29} (1980), 68--74.
+
+\end{thebibliography}
+
+\end{document}

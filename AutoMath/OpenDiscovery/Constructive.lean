@@ -49,9 +49,10 @@ remaining choice of representative modulo `q` is fixed so that the total arc len
 * `exists_decomp_of_blocks` — assembly of blocks into a cyclic Hamilton decomposition.
 * `exists_cyclic_ham_decomp_three_mul` — `T_{3q}` has a cyclic Hamilton decomposition for every
   prime `q ≥ 11`.
-* `exists_cyclic_ham_decomp_33`, `exists_cyclic_ham_decomp_35` — `T_33` and `T_35`. (By
-  exhaustive computer search these are the two smallest composite orders admitting a cyclic
-  Hamilton decomposition; that minimality is not formalised here.)
+* `exists_cyclic_ham_decomp_33`, `exists_cyclic_ham_decomp_35` — `T_33` and `T_35`. (See
+  `Main.lean` (`min_composite_order_33`) for the formal proof that `33` is the exact minimum
+  composite order, and `Constructive5.lean` (`exists_cyclic_ham_decomp_five_mul`) for the `T_{5q}`
+  family.)
 -/
 
 namespace AutoMath.OpenDiscovery
