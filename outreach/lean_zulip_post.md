@@ -9,7 +9,7 @@ Hi everyone,
 I'd like to share a 100% self-contained Lean 4 (`v4.36.0` + Mathlib4) formalization (7 files in namespace `AutoMath.OpenDiscovery`) resolving the existence of cyclic Hamilton cycle decompositions of **carousel tournaments** $T_n = \mathrm{Cay}(\mathbb{Z}_n, \{1, \dots, (n-1)/2\})$ for all odd prime powers and all odd semiprimes:
 
 - **Repository**: https://github.com/HABAI182/lean4-combinatorics
-- **Zenodo DOI**: `[DOI_PLACEHOLDER_AFTER_ZENODO]`
+- **Zenodo DOI (`v1.0.0`)**: https://doi.org/10.5281/zenodo.25159877 (concept DOI: https://doi.org/10.5281/zenodo.25159876)
 
 ### Main formalized theorems (`AutoMath.OpenDiscovery.Main`)
 

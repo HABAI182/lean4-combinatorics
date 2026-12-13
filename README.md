@@ -1,6 +1,6 @@
 # Cyclic Hamilton Cycle Decompositions of Carousel Tournaments (Lean 4 Formalization)
 
-[![DOI](https://img.shields.io/badge/Zenodo%20DOI-%5BDOI__PLACEHOLDER__AFTER__ZENODO%5D-blue.svg)](https://doi.org/[DOI_PLACEHOLDER_AFTER_ZENODO])
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25159877.svg)](https://doi.org/10.5281/zenodo.25159877)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-informational.svg)](https://lean-lang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -110,7 +110,9 @@ This repository also contains standalone Lean 4 formalizations of classical extr
 
 ## Citation
 
-If you use this formalization or the results in [`paper/main.tex`](paper/main.tex), please cite using [`CITATION.cff`](CITATION.cff) (Zenodo DOI: `[DOI_PLACEHOLDER_AFTER_ZENODO]`).
+If you use this formalization or the results in [`paper/main.tex`](paper/main.tex), please cite using [`CITATION.cff`](CITATION.cff):
+- **Version `v1.0.0` DOI**: [`10.5281/zenodo.25159877`](https://doi.org/10.5281/zenodo.25159877)
+- **Concept DOI (all versions)**: [`10.5281/zenodo.25159876`](https://doi.org/10.5281/zenodo.25159876)
 
 ## License
 

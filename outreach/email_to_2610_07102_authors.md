@@ -20,7 +20,7 @@ I am writing to share a complementary manuscript and end-to-end machine-checked 
 All results are formally verified end-to-end in Lean 4 (`v4.36.0` + Mathlib4) with zero `sorry`, zero `native_decide`, and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - GitHub repository: https://github.com/HABAI182/lean4-combinatorics
-- Zenodo archive DOI: `[DOI_PLACEHOLDER_AFTER_ZENODO]`
+- Zenodo archive DOI (`v1.0.0`): https://doi.org/10.5281/zenodo.25159877 (concept DOI: https://doi.org/10.5281/zenodo.25159876)
 
 Before posting our preprint to arXiv, I wanted to check politely whether you or your collaborators already have overlapping work in progress on the $p \in \{3, 5\}$ families or the $T_{21}$ / prime-power obstructions, and to welcome any feedback on how we cite and relate to your paper.
 

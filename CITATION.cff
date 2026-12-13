@@ -12,7 +12,7 @@ url: "https://github.com/HABAI182/lean4-combinatorics"
 version: "1.0.0"
 date-released: "2026-12-13"
 license: MIT
-doi: "[DOI_PLACEHOLDER_AFTER_ZENODO]"
+doi: "10.5281/zenodo.25159877"
 keywords:
   - "Lean 4"
   - "Mathlib4"
