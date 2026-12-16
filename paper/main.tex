@@ -1,11 +1,13 @@
 \documentclass[11pt,reqno]{amsart}
 
-\usepackage[margin=1.1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds,decorations.pathreplacing}
 \usepackage{hyperref}
 
 \hypersetup{
@@ -13,55 +15,55 @@
   linkcolor=blue!60!black,
   citecolor=green!45!black,
   urlcolor=blue!65!black,
-  pdftitle={Cyclic Hamilton Cycle Decompositions of Carousel Tournaments: Complete Classification for Odd Semiprimes, Prime Powers, and Minimum Composite Order},
+  pdftitle={Cyclic Hamilton Cycle Decompositions of Carousel Tournaments: Complete Classification for All Odd Orders},
   pdfauthor={Bailian He}
 }
 
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}[section]
-\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
-\newtheorem{definition}[proposition]{Definition}
+\newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
-\newtheorem{remark}[proposition]{Remark}
-\newtheorem{example}[proposition]{Example}
+\newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\Aut}{\operatorname{Aut}}
 \newcommand{\Cay}{\operatorname{Cay}}
 \newcommand{\tr}{\operatorname{tr}}
-\newcommand{\negArc}{\operatorname{negArc}}
-\newcommand{\negArcFive}{\operatorname{negArc}_5}
-\newcommand{\negArcL}{\operatorname{negArc}_L}
-\newcommand{\negArcS}{\operatorname{negArc}_S}
-\newcommand{\rJump}{\operatorname{rJump}}
+\newcommand{\fold}{\operatorname{fold}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\EXCH}{\mathcal{E}_{\mathrm{H}}}
+
+\allowdisplaybreaks
 
 \begin{document}
 
 \title[Cyclic Hamilton Decompositions of Carousel Tournaments]{%
   Cyclic Hamilton Cycle Decompositions of Carousel Tournaments:\\
-  Complete Classification for Odd Semiprimes, Prime Powers,\\
-  and Minimum Composite Order%
+  Complete Classification for All Odd Orders%
 }
 
 \author{Bailian He}
-\address{Zhejiang University, Hangzhou, P.\,R.\ China}
+\address{Zhejiang University, Hangzhou 310027, P.\,R.\ China}
 \email{hebailian@zju.edu.cn}
 
 \subjclass[2020]{Primary 05C20, 05C70; Secondary 05C51}
-\keywords{Carousel tournament, cyclic Hamilton cycle decomposition, Cayley tournament, block-orbit construction, odd semiprimes, Lean 4 formalization}
+\keywords{Carousel tournament, cyclic Hamilton cycle decomposition, Cayley tournament, block--orbit method, zig-zag walks, Lean~4 formalization}
 
 \begin{abstract}
 For an odd integer $n \ge 3$, the \emph{carousel tournament} $T_n$ is the regular Cayley tournament on $\Z_n$ with connection set $\{1, 2, \dots, (n-1)/2\}$.
-We give a complete, self-contained resolution of the existence of cyclic Hamilton cycle decompositions of $T_n$ for all odd prime powers and all odd semiprimes, proving three main theorems:
-(1) for any odd primes $p$ and $q$, $T_{pq}$ admits a cyclic Hamilton cycle decomposition if and only if $p \neq q$ and $pq \notin \{15, 21\}$;
-(2) $T_n$ admits no cyclic Hamilton cycle decomposition when $n = p^k$ ($p$ an odd prime, $k \ge 2$), $n = 15$, or $n = 21$;
-and (3) $n = 33$ is the exact smallest odd composite order admitting a cyclic Hamilton cycle decomposition.
+We completely resolve the existence problem for cyclic Hamilton cycle decompositions of $T_n$ (Problem~1.2 of Liao, Peng, Li, and Ma, 2026), proving that for every odd integer $n \ge 3$, the tournament $T_n$ admits a cyclic Hamilton cycle decomposition if and only if $n$ is not a proper prime power $p^\alpha$ ($p$ prime, $\alpha \ge 2$) and $n \notin \{15, 21\}$.
+In particular, compared with the classical theorems of Buratti and Del~Fra (2004) for the undirected complete graph $K_n$ and of Jordon and Morris (2009) for the complete symmetric digraph $K_n^*$ on odd vertex counts, the carousel tournament orientation introduces exactly one additional exception, $n = 21$, raising the smallest composite order from $21$ to $33$.
 
-In contrast with undirected complete graphs $K_n$, where Buratti and Del~Fra (2004) showed that $K_{21}$ admits a cyclic Hamiltonian cycle system, the non-existence for $T_{21}$ identifies $n = 21$ as the exact divergence between the undirected and directed cyclic theories, raising the minimum composite order from $21$ to $33$.
-While Liao, Peng, Li, and Ma (2026) recently proved existence for primes $7 \le p < q$ via primitive roots and Hall's bipartite matching theorem and left $p \in \{3, 5\}$ open, our approach introduces a single closed zig-zag walk $T_3$ that closes both boundary families $T_{3q}$ ($q \ge 11$) and $T_{5q}$ ($q \ge 7$) and also yields a completely elementary, primitive-root-free unified proof for all $7 \le p < q$.
-Every theorem and construction in this paper has been formally verified end-to-end in Lean~4 with zero \texttt{sorry} and no non-standard axioms.
+Our proof is completely self-contained and avoids primitive roots and bipartite matching.
+Its core is a unified single-step prime-power introduction engine operating on a compact inductive invariant, powered by a six-template zig-zag construction that builds a $P$-block on $\Z_P$ for every odd modulus $P \ge 11$ without assuming primality, together with paired zig-zag absorption blocks and three explicit base families: bridge bases of orders $3P$, $5P$, and $7 \cdot 3^a$; a two-block selection for orders $9q$ ($q \ge 23$); and constant-residue hole-filling with Chinese remainder bounds for products of two prime powers $p^a q^b$ ($a, b \ge 2$).
+Below explicit algebraic thresholds, the induction rests on $38$ explicit base certificates (maximum order $n = 5929$).
+The complete classification theorem has been formally verified end-to-end in Lean~4 (v4.36.0) with zero \texttt{sorry}, zero \texttt{native\_decide}, and no non-standard axioms.
 \end{abstract}
 
 \maketitle
@@ -70,675 +72,1232 @@ Every theorem and construction in this paper has been formally verified end-to-e
 \section{Introduction}\label{sec:intro}
 % ============================================================================
 
-A \emph{Hamilton cycle decomposition} of a $k$-regular graph or digraph $\Gamma$ is a partition of its edge or arc set into edge-disjoint Hamilton cycles.
-In the directed setting, Kelly's conjecture—proved for all sufficiently large regular tournaments by K\"uhn and Osthus~\cite{KuhnOsthus2013}—asserts that every regular tournament admits a Hamilton cycle decomposition.
-When $\Gamma$ carries a nontrivial symmetry group $H \le \Aut(\Gamma)$, it is natural to ask whether $\Gamma$ admits an \emph{$H$-invariant} (in particular, \emph{cyclic}) Hamilton cycle decomposition.
+A \emph{Hamilton cycle decomposition} of a $k$-regular graph or digraph $\Gamma$ is a partition of its edge or arc set into edge-disjoint directed or undirected Hamilton cycles.
+For the undirected complete graph $K_n$ of odd order $n \ge 3$, Walecki's nineteenth-century construction yields a Hamilton cycle decomposition for every odd $n$~\cite{Alspach2008}.
+For the complete symmetric digraph $K_n^*$, Tillson~\cite{Tillson1980} established that a directed Hamilton cycle decomposition exists for every $n \notin \{4, 6\}$.
+For regular tournaments, Kelly's conjecture asserts that every regular tournament admits a Hamilton cycle decomposition, a landmark problem settled for all sufficiently large orders by K\"uhn and Osthus~\cite{KuhnOsthus2013}.
 
-For odd $n \ge 3$, the undirected complete graph $K_n$ always admits a Hamilton cycle decomposition via Walecki's construction~\cite{Alspach2008}, and the cyclic version was completely settled by Buratti and Del~Fra~\cite{BurattiDelFra2004}: $K_n$ admits a cyclic Hamiltonian cycle system if and only if $n \neq 15$ and $n$ is not a proper prime power $p^k$ ($k \ge 2$).
-In particular, the smallest composite order for undirected $K_n$ is $n = 21$.
-For the complete symmetric digraph $K_n^*$, Hamilton cycle decompositions exist for all $n \neq 4, 6$~\cite{Tillson1980}, and cyclic directed Hamiltonian cycle systems were investigated by Jordon and Morris~\cite{JordonMorris2009}.
+When $\Gamma$ carries a regular cyclic automorphism group, one asks for a \emph{cyclic} Hamilton cycle decomposition---that is, a decomposition invariant under a cyclic permutation of all $n$ vertices.
+In the undirected case, Buratti and Del~Fra~\cite{BurattiDelFra2004} completely determined the spectrum of cyclic Hamiltonian cycle systems of $K_n$ for odd $n \ge 3$: they exist if and only if $n \neq 15$ and $n$ is not a proper prime power $p^\alpha$ ($\alpha \ge 2$).
+In the directed symmetric setting, Jordon and Morris~\cite{JordonMorris2009} settled the spectrum for $K_n^*$: a directed cyclic Hamiltonian cycle system exists if and only if either $n$ is odd with $n \neq 15$ and $n$ not a proper prime power $p^\alpha$ ($\alpha \ge 2$), or $n \equiv 2 \pmod{4}$ with $n \neq 2p^\alpha$ ($p$ odd prime, $\alpha \ge 1$).
+Thus, on odd vertex counts, undirected $K_n$ and complete symmetric $K_n^*$ share the exact same spectrum, with $n = 21 = 3 \cdot 7$ as the smallest composite order.
 
-The canonical directed analogue of $K_n$ among regular tournaments is the \emph{carousel tournament}: for an odd integer $n \ge 3$, define
+Among regular tournaments, the canonical Cayley analogue of $K_n$ is the \emph{carousel tournament} (also called the cyclic regular tournament): for any odd integer $n \ge 3$, define
 \[
-  T_n = \Cay\bigl(\Z_n, \{1, 2, \dots, (n-1)/2\}\bigr),
+  T_n \;=\; \Cay\!\bigl(\Z_n,\; \{1, 2, \dots, (n-1)/2\}\bigr),
 \]
-so that $(x, y)$ is an arc of $T_n$ if and only if the canonical representative of $y - x$ in $\{0, 1, \dots, n-1\}$ lies in $\{1, \dots, (n-1)/2\}$.
-When $n$ is prime, every nonzero $a \in \{1, \dots, (n-1)/2\}$ generates $\Z_n$, so the shifts $x \mapsto x + a$ trivially form a cyclic Hamilton cycle decomposition of $T_n$.
-When $n$ is composite, however, arcs whose lengths are not coprime to $n$ cannot form single-step Hamilton cycles and must be assembled into nontrivial translation orbits.
+so that $(x, y)$ is a directed arc of $T_n$ if and only if the canonical representative of $y - x$ in $\{0, 1, \dots, n-1\}$ lies in $\{1, \dots, (n-1)/2\}$.
+Because $T_n$ contains exactly one arc of each antipodal pair $\{a, n-a\}$, the cyclic decomposition problem for $T_n$ is strictly more constrained than for $K_n$ or $K_n^*$: every step length is locked to a fixed orientation in $\{1, \dots, (n-1)/2\}$.
+When $n = p$ is an odd prime, every $a \in \{1, \dots, (p-1)/2\}$ generates $\Z_p$, so the single-step translations $x \mapsto x + a$ trivially partition $A(T_p)$ into $(p-1)/2$ Hamilton cycles fixed by $\Z_p$.
+When $n$ is composite, however, arcs whose lengths share a common factor with $n$ cannot form single-step Hamilton cycles and must be woven into multi-length translation orbits.
 
-Very recently, Liao, Peng, Li, and Ma~\cite{LiaoPengLiMa2026} posed the general existence problem for cyclic Hamilton cycle decompositions of $T_n$ (Problem~1.2 of~\cite{LiaoPengLiMa2026}) and proved (Theorem~1.3 of~\cite{LiaoPengLiMa2026}) that $T_{pq}$ admits a cyclic Hamilton cycle decomposition for all primes $7 \le p < q$, combining Hamiltonian difference sequences over prime fields (via primitive roots) with a bipartite matching argument based on Hall's marriage theorem.
-In their concluding remarks, they explicitly left open the remaining semiprime families $p \in \{3, 5\}$ as well as general odd composite orders; prime powers $T_{p^k}$ and the small orders $T_{15}, T_{21}$ are not addressed in~\cite{LiaoPengLiMa2026}.
+Recently, Liao, Peng, Li, and Ma~\cite{LiaoPengLiMa2026} formulated the general existence question for carousel tournaments (Problem~1.2 of~\cite{LiaoPengLiMa2026}):
+\emph{For which odd integers $n$ does the carousel tournament $T_n$ admit a cyclic Hamilton cycle decomposition?}
+Combining Hamiltonian difference sequences over prime fields (via primitive roots) with a bipartite matching argument based on Hall's marriage theorem, they proved (Theorem~1.3 of~\cite{LiaoPengLiMa2026}) that $T_{pq}$ admits a cyclic Hamilton cycle decomposition whenever $p < q$ are primes with $p \ge 7$, leaving open the semiprime families $p \in \{3, 5\}$ as well as all general odd composite orders; prime powers $T_{p^\alpha}$ and the small orders $T_{15}, T_{21}$ were not treated in~\cite{LiaoPengLiMa2026}.
 
-\subsection{Main Results}
+\subsection{Main Theorem}
 
-We establish a complete, completely self-contained resolution of the existence problem for all odd semiprimes and all odd prime powers, without relying on~\cite{LiaoPengLiMa2026}, primitive roots, or matching theory.
+The purpose of this paper is to completely solve Problem~1.2 of~\cite{LiaoPengLiMa2026} for all odd integers $n \ge 3$.
 
-\begin{theorem}[Complete classification for odd semiprimes]\label{thm:semiprime}
-Let $p$ and $q$ be odd primes. The carousel tournament $T_{pq}$ admits a cyclic Hamilton cycle decomposition if and only if $p \neq q$ and $pq \notin \{15, 21\}$.
+\begin{theorem}[Complete classification for odd carousel tournaments]\label{thm:main}
+Let $n \ge 3$ be an odd integer.
+The carousel tournament $T_n$ admits a cyclic Hamilton cycle decomposition if and only if $n$ is not a proper prime power and $n \notin \{15, 21\}$; that is,
+\[
+\begin{aligned}
+  &T_n \text{ admits a cyclic Hamilton cycle decomposition} \\
+  &\qquad\Longleftrightarrow\quad
+  \bigl(\neg\exists\, p, \alpha:\, p\text{ prime},\ \alpha \ge 2,\ n = p^\alpha\bigr)
+  \ \wedge\ n \neq 15 \ \wedge\ n \neq 21.
+\end{aligned}
+\]
 \end{theorem}
 
-\begin{theorem}[Prime powers and sporadic exceptions]\label{thm:nonexist}
-The carousel tournament $T_n$ admits no cyclic Hamilton cycle decomposition in each of the following cases:
-\begin{enumerate}[label=\textup{(\roman*)}]
-  \item $n = p^k$ for any odd prime $p$ and integer $k \ge 2$;
-  \item $n = 15$;
-  \item $n = 21$.
+Two immediate consequences deserve emphasis.
+First, every odd prime $n = p = p^1$ is included (not excluded) and admits the trivial fixed-step decomposition.
+Second, comparing Theorem~\ref{thm:main} with Buratti--Del~Fra~\cite{BurattiDelFra2004} and Jordon--Morris~\cite{JordonMorris2009}, we see that restricting from $K_n$ or $K_n^*$ to the carousel orientation $T_n$ creates \emph{exactly one} additional obstruction across all odd integers, namely $n = 21$.
+Consequently, $n = 33 = 3 \cdot 11$ is the exact smallest odd composite order for which $T_n$ admits a cyclic Hamilton cycle decomposition.
+
+\subsection{Unified Proof Architecture}
+
+Rather than handling semiprimes, square-free orders, and prime-power-lifting in separate layers, we present a single unified proof architecture built directly on the block--orbit framework (Section~\ref{sec:prelim}):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Necessity (Section~\ref{sec:prelim}).}
+  After verifying $\Aut(T_n) \cong \Z_n$ (so translation-invariance entails no loss of generality), a general divisor-exclusion lemma rules out every proper prime power $p^\alpha$ ($\alpha \ge 2$) in one paragraph and gives short elementary proofs of non-existence for $T_{15}$ and $T_{21}$, isolating the precise directional obstruction at $n = 21$.
+\item \textbf{Six-Template Theorem for Arbitrary Odd Moduli (Section~\ref{sec:mblock}).}
+  For \emph{every} odd modulus $P = 2h + 1 \ge 11$ (not necessarily prime), every odd cofactor $m \ge 3$ with $\gcd(P, m) = 1$, and every unit row $v \in [1, (m-1)/2]$ with $P \nmid v$, we construct a good $P$-block (the \emph{$M$-block}) covering all $h$ multiples $m, 2m, \dots, hm$ together with $h+1$ balanced lifts of row $v$ using six closed-form zig-zag walk templates on $\Z_P$.
+  For the small moduli $P \in \{5, 7, 9\}$, an explicit admissible residue table provides the same block.
+\item \textbf{Single-Step Prime-Power Introduction Engine (Section~\ref{sec:intro-engine}).}
+  Given a (possibly hole-bearing) decomposition of $T_m$ carrying an inductive invariant---a free anchor pair $(u, u_2)$ and prime-power-safe spares---and any odd prime power $P = p^e \notin \{3, 5, 7, 9\}$ with $p \nmid m$, we lift $T_m$ to $T_{Pm}$ in a \emph{single step} by combining good uniform copies of old blocks, the $M$-block on a spare row, and $g = (p^{e-1}+1)/2$ conjugated zig-zag absorption blocks ($G$-blocks) that absorb all bad copy lifts and all $p$-divisible lifts of unused rows.
+  A two-class triple-fill argument fixes coprimality on row $u_2$ unconditionally, and a pigeonhole reservation preserves the inductive invariant (anchor plus two consecutive free spares $z, z+m$) for all subsequent introductions.
+\item \textbf{Three Explicit Base Families and Global Induction (Sections~\ref{sec:bases}--\ref{sec:assembly}).}
+  Peeling prime powers $r^e$ ($r \ge 11$) or large powers of $3, 5, 7$ reduces every odd non-prime-power $n \notin \{15, 21\}$ to three explicit base families:
+  (a)~bridge bases $W(q; P)$ for $q \in \{3, 5, 7\}$ and $P = p^a \ge 11$, which protect a small-unit zone via threshold orientations of the $M$-block and tile $p$-multiples with constant-residue $q$-blocks;
+  (b)~a two-block $P = 9$ selection on $D(q)$ covering $9q$ for all primes $q \ge 23$; and
+  (c)~two-prime-power hole filling for $p^a q^b$ ($a, b \ge 2$), where constant-residue $p$-blocks using two-residue partial chunks and Chinese remainder bounds close all $q$-holes outside $15$ finite exceptions up to $n = 5929$.
+  Below the explicit algebraic thresholds, the induction uses $38$ explicit base decomposition certificates (summarized by family in Table~\ref{tab:seeds}).
+\item \textbf{Independent Machine Verification (Section~\ref{sec:formal}).}
+  The entire classification---including all algebraic inequalities, induction steps, and finite certificates---has been formally verified in Lean~4 without \texttt{sorry}, \texttt{native\_decide}, or custom axioms.
 \end{enumerate}
-\end{theorem}
-
-\begin{theorem}[Exact minimum composite order]\label{thm:min33}
-Every odd composite integer $n \ge 3$ such that $T_n$ admits a cyclic Hamilton cycle decomposition satisfies $n \ge 33$, and $T_{33}$ admits a cyclic Hamilton cycle decomposition.
-Thus $n = 33$ is the smallest odd composite order admitting a cyclic Hamilton cycle decomposition.
-\end{theorem}
-
-Theorem~\ref{thm:nonexist}(iii) isolates the exact structural divergence between directed carousel tournaments and undirected complete graphs: while $K_{21}$ admits a cyclic Hamilton cycle decomposition~\cite{BurattiDelFra2004}, the directed tournament $T_{21}$ does not, shifting the minimum composite order from $21$ to $33$.
-
-\subsection{Overview of Methods and Organization}
-
-In Section~\ref{sec:prelim} we prove $\Aut(T_n) \cong \Z_n$ (so cyclic invariance is without loss of generality translation invariance), establish the \emph{Block-Orbit Lemma} and \emph{Assembly Theorem}, and prove the \emph{Divisor-Exclusion Lemma} constraining translation periods of cycles containing non-unit arcs.
-
-In Section~\ref{sec:nonexist} we prove Theorem~\ref{thm:nonexist} by elementary modular arithmetic: odd prime powers follow in one paragraph from Divisor-Exclusion; $T_{15}$ collapses by counting residues modulo~$3$; and $T_{21}$ is eliminated by combining Divisor-Exclusion on the arcs of lengths $3$ and $7$ with the global arc-length sum $\sum_{i=1}^{10} i = 55 \equiv 6 \pmod 7$, leaving only three candidate pairs $\{1, 4\}$, $\{1, 10\}$, and $\{4, 10\}$, all of which fail.
-
-In Section~\ref{sec:boundary} we introduce a single closed zig-zag walk $T_3$ on $\{0, 1, \dots, 2k\}$ and use it to settle the two boundary families left open in~\cite{LiaoPengLiMa2026}: $T_{3q}$ for all primes $q \ge 11$ (via a clean modular partition modulo~$3$ into strictly ordered disjoint intervals) and $T_{5q}$ for all primes $q \ge 7$ (where all potential collisions collapse to $q \in \{5, 15, 25\}$, ruled out by $5 \nmid q$).
-
-In Section~\ref{sec:pq} we apply the same zig-zag walk $T_3$ symmetrically to \emph{both} factors $p$ and $q$ to obtain a short, completely elementary, primitive-root-free construction for all primes $7 \le p < q$, with a five-line algebraic disjointness proof—completing a 100\% self-contained proof of Theorems~\ref{thm:semiprime} and~\ref{thm:min33}.
-
-Section~\ref{sec:lean} documents our end-to-end machine-checked Lean~4 formalization of Theorems~\ref{thm:semiprime}--\ref{thm:min33}, and Section~\ref{sec:concluding} discusses open problems for general odd composite orders.
 
 % ============================================================================
-\section{Preliminaries, Automorphisms, and Block-Orbit Equivalence}\label{sec:prelim}
+\section{Preliminaries, Block--Orbit Equivalence, and Necessity}\label{sec:prelim}
 % ============================================================================
 
-Throughout, $n \ge 3$ is an odd integer and we write $M = (n-1)/2$.
-We denote by $\operatorname{val}(z) \in \{0, 1, \dots, n-1\}$ the canonical lift of $z \in \Z_n = \Z/n\Z$.
+Throughout this paper, $\Z_n = \Z/n\Z$ denotes the cyclic group of order $n$, and for any $x \in \Z_n$ we write $\val(x) \in \{0, 1, \dots, n-1\}$ for its canonical integer representative.
+For an odd integer $n \ge 3$, put $H_n = (n-1)/2$.
+The carousel tournament $T_n$ has vertex set $\Z_n$ and arc set
+\[
+  A(T_n) \;=\; \bigl\{(x, x + a) \in \Z_n \times \Z_n : a \in \{1, 2, \dots, H_n\}\bigr\}.
+\]
+We identify a directed Hamilton cycle of $T_n$ with a cyclic permutation $\sigma \in \operatorname{Sym}(\Z_n)$ consisting of a single $n$-cycle such that $\val(\sigma(x) - x) \in \{1, \dots, H_n\}$ for every $x \in \Z_n$.
 
-\begin{definition}[Carousel tournament and cyclic Hamilton decomposition]\label{def:carousel}
-For an odd integer $n = 2M + 1 \ge 3$:
-\begin{enumerate}[label=\textup{(\arabic*)}]
-  \item The \emph{carousel tournament} $T_n$ has vertex set $\Z_n$ and arc set
-  \[
-    A(T_n) = \bigl\{(x, y) \in \Z_n \times \Z_n : 1 \le \operatorname{val}(y - x) \le M\bigr\}.
-  \]
-  We call $\operatorname{val}(y - x) \in \{1, \dots, M\}$ the \emph{length} of $(x, y)$.
-  \item A \emph{Hamilton cycle} of $T_n$ is identified with its successor permutation $\sigma \in \operatorname{Sym}(\Z_n)$ such that $\sigma$ is a single $n$-cycle and $(x, \sigma(x)) \in A(T_n)$ for all $x \in \Z_n$.
-  \item Let $\alpha \in \operatorname{Sym}(\Z_n)$ be the translation $\alpha(x) = x + 1$, and define translation conjugation on $\operatorname{Sym}(\Z_n)$ by
-  \[
-    \tr(\sigma) = \alpha \circ \sigma \circ \alpha^{-1}, \qquad\text{so that}\qquad \tr(\sigma)(x) = \sigma(x - 1) + 1.
-  \]
-  By induction, $\tr^j(\sigma)(x) = \sigma(x - j) + j$ for all $j \ge 0$.
-  \item A \emph{cyclic Hamilton cycle decomposition} of $T_n$ is a set $\mathcal{F} \subseteq \operatorname{Sym}(\Z_n)$ of Hamilton cycles of $T_n$ such that every arc $(x, y) \in A(T_n)$ satisfies $\sigma(x) = y$ for a unique $\sigma \in \mathcal{F}$, and $\tr(\sigma) \in \mathcal{F}$ whenever $\sigma \in \mathcal{F}$.
-\end{enumerate}
-\end{definition}
+\subsection{Automorphism Group and Translation Conjugation}
 
-The next proposition confirms that restricting cyclic invariance to $\langle \alpha \rangle \cong \Z_n$ entails zero loss of generality.
+Define the translation action $\tr : \operatorname{Sym}(\Z_n) \to \operatorname{Sym}(\Z_n)$ by
+\[
+  \tr(\sigma)(x) \;=\; \sigma(x - 1) + 1 \qquad (x \in \Z_n).
+\]
+A \emph{cyclic Hamilton cycle decomposition} of $T_n$ is a set $\mathcal{F}$ of directed Hamilton cycles of $T_n$ such that: (i)~every arc of $T_n$ belongs to a unique $\sigma \in \mathcal{F}$, and (ii)~$\tr(\sigma) \in \mathcal{F}$ for every $\sigma \in \mathcal{F}$.
+The following elementary fact confirms that restricting to the standard shift $x \mapsto x + 1$ causes no loss of generality.
 
-\begin{proposition}[Automorphism group of $T_n$]\label{prop:aut}
-For every odd integer $n = 2M + 1 \ge 3$, $\Aut(T_n) = \langle \alpha \rangle \cong \Z_n$.
+\begin{proposition}\label{prop:aut}
+For every odd integer $n \ge 3$, $\Aut(T_n) = \{x \mapsto x + c : c \in \Z_n\} \cong \Z_n$.
 \end{proposition}
 
 \begin{proof}
-Since $\langle \alpha \rangle \le \Aut(T_n)$ acts regularly on $\Z_n$, it suffices to show that the stabilizer of $0$ in $\Aut(T_n)$ is trivial.
-Let $\varphi \in \Aut(T_n)$ fix $0$.
-The out-neighborhood $N^+(0) = \{1, \dots, M\}$ induces a transitive tournament with unique linear ordering $1 \to 2 \to \dots \to M$ (as $1 \le j - i \le M - 1$ for $1 \le i < j \le M$), whose vertices have strictly decreasing out-degrees $M-1, M-2, \dots, 0$ inside $N^+(0)$.
-Since $\varphi$ restricts to an automorphism of $T_n[N^+(0)]$, it fixes every vertex of $N^+(0)$.
-Identically, the in-neighborhood $N^-(0) = \{M+1, \dots, 2M\}$ induces a transitive tournament with linear ordering $M+1 \to M+2 \to \dots \to 2M$, so $\varphi$ fixes every vertex of $N^-(0)$ as well.
-Hence $\varphi = \mathrm{id}$.
+Every translation $x \mapsto x + c$ preserves arc differences and hence belongs to $\Aut(T_n)$.
+Conversely, let $\phi \in \Aut(T_n)$, and consider $\psi(x) = \phi(x) - \phi(0) \in \Aut(T_n)$, which fixes $0$.
+Then $\psi$ preserves the out-neighborhood $N^+(0) = \{1, 2, \dots, H_n\}$.
+For any $1 \le i < j \le H_n$, we have $1 \le j - i \le H_n - 1 < H_n$, so $(i, j) \in A(T_n)$.
+Thus the subtournament induced on $N^+(0)$ is the unique transitive tournament on $H_n$ vertices, whose vertices are linearly ordered by out-degree inside $N^+(0)$.
+Hence $\psi$ acts as the identity on $N^+(0)$, and symmetrically on $N^-(0) = \{H_n+1, \dots, n-1\}$.
+Therefore $\psi = \mathrm{id}$, so $\phi(x) = x + \phi(0)$.
 \end{proof}
 
-\begin{definition}[Block]\label{def:block}
-A \emph{block} of size $d$ for $T_n$ consists of a positive divisor $d \mid n$ and a map $s : \Z_d \to \{1, \dots, M\}$.
-Associated with $B = (d, s)$ are:
-\begin{itemize}
-  \item the projected dynamics $\tau_B : \Z_d \to \Z_d$, $\tau_B(r) = r + (s(r) \bmod d)$;
-  \item the lifted successor map $\sigma_B : \Z_n \to \Z_n$, $\sigma_B(x) = x + s(x \bmod d)$;
-  \item the total step sum $S(B) = \sum_{r \in \Z_d} s(r) \in \N$.
-\end{itemize}
-We call $B$ a \emph{good block} if:
-\begin{enumerate}[label=\textup{(B\arabic*)}]
-  \item $s$ is injective on $\Z_d$;
-  \item $\tau_B$ is a single $d$-cycle on $\Z_d$ (i.e., $\{\tau_B^t(0) : 0 \le t < d\} = \Z_d$ and $\tau_B^d(0) = 0$);
-  \item $\gcd(S(B), n) = d$.
+\subsection{The Block--Orbit Framework}
+
+Because $\tr$ preserves the arc-length multiset of any cycle, each $\tr$-orbit of size $d \mid n$ in a cyclic decomposition $\mathcal{F}$ corresponds to a single cycle $\sigma$ whose step length $a(x) = \val(\sigma(x) - x)$ is periodic modulo $d$.
+This correspondence is captured cleanly by the notion of a \emph{good block}.
+
+\begin{definition}[Good $d$-block]\label{def:block}
+Let $n \ge 3$ be odd and let $d \mid n$ with $d \ge 1$.
+A \emph{$d$-block} of $T_n$ is a map $s : \Z_d \to \N$ (the \emph{step-length function}), with associated projected transition $\tau(r) = r + s(r) \pmod{d}$ on $\Z_d$ and step sum $\Sigma(s) = \sum_{r \in \Z_d} s(r)$.
+We say that $s$ is \emph{good} if:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $s(r) \in \{1, 2, \dots, H_n\}$ for every $r \in \Z_d$;
+\item $s$ is injective on $\Z_d$ (all $d$ arc lengths are distinct);
+\item $\tau$ acts as a single $d$-cycle on $\Z_d$ (equivalently, $\{\tau^t(0) : 0 \le t < d\} = \Z_d$ and $\tau^d(0) = 0$);
+\item $\gcd(\Sigma(s), n) = d$.
 \end{enumerate}
+The \emph{range} of a block $s$ is the set $\operatorname{Im}(s) = \{s(r) : r \in \Z_d\} \subseteq [1, H_n]$.
 \end{definition}
 
-Note that~(B2) automatically forces $d \mid S(B)$, since $0 = \tau_B^d(0) - 0 \equiv \sum_{t=0}^{d-1} s(\tau_B^t(0)) = S(B) \pmod d$.
+Note that condition~(iii) forces $\sum_{r \in \Z_d} s(r) \equiv \sum_{t=0}^{d-1} (\tau^{t+1}(0) - \tau^t(0)) \equiv 0 \pmod{d}$, so $d \mid \Sigma(s)$ always holds.
+Condition~(iv) is therefore equivalent to $\gcd(\Sigma(s)/d,\, n/d) = 1$.
 
-\begin{lemma}[Block-Orbit Lemma]\label{lem:block-orbit}
-Let $B = (d, s)$ be a good block for $T_n$. Then:
-\begin{enumerate}[label=\textup{(\roman*)}]
-  \item $\sigma_B$ is a Hamilton cycle of $T_n$ with $\tr^d(\sigma_B) = \sigma_B$.
-  \item The $d$ translates $\mathcal{O}(B) = \{\tr^j(\sigma_B) : 0 \le j < d\}$ are pairwise distinct Hamilton cycles of $T_n$, closed under $\tr$.
-  \item For every $x \in \Z_n$ and every $a \in s(\Z_d)$, there is a unique $\sigma \in \mathcal{O}(B)$ with $\sigma(x) = x + a$; for $a \notin s(\Z_d)$, no $\sigma \in \mathcal{O}(B)$ satisfies $\sigma(x) = x + a$.
-\end{enumerate}
+\begin{lemma}[Block--Orbit Lemma]\label{lem:block-orbit}
+Let $s$ be a good $d$-block of $T_n$.
+Define $\sigma_s : \Z_n \to \Z_n$ by $\sigma_s(x) = x + s(x \bmod d)$.
+Then $\sigma_s$ is a directed Hamilton cycle of $T_n$, its $\tr$-orbit $\{\tr^j(\sigma_s) : 0 \le j < d\}$ has size $d$, and the arcs covered by this orbit are precisely all arcs of $T_n$ whose lengths belong to $\operatorname{Im}(s)$, each covered exactly once.
 \end{lemma}
 
 \begin{proof}
-Every step of $\sigma_B$ has length $s(x \bmod d) \in \{1, \dots, M\}$, and $\sigma_B(x + d) = \sigma_B(x) + d$ for all $x \in \Z_n$, so $\tr^d(\sigma_B) = \sigma_B$.
-With $\pi : \Z_n \to \Z_d$ the canonical projection, $\pi(\sigma_B(x)) = \tau_B(\pi(x))$.
-By~(B2), as $t$ runs through $\{0, \dots, d-1\}$, $\tau_B^t(\pi(x))$ visits every element of $\Z_d$ once, so $\sigma_B^d(x) = x + S(B)$ in $\Z_n$, and hence $\sigma_B^{cd+t}(0) = \sigma_B^t(0) + c S(B)$ for all $c \ge 0$ and $0 \le t < d$.
-If $\sigma_B^{c_1 d + t_1}(0) = \sigma_B^{c_2 d + t_2}(0)$ with $0 \le c_1, c_2 < n/d$ and $0 \le t_1, t_2 < d$, projecting by $\pi$ yields $\tau_B^{t_1}(0) = \tau_B^{t_2}(0)$, so $t_1 = t_2$ by~(B2).
-Then $(c_1 - c_2) S(B) \equiv 0 \pmod n$; since $\gcd(S(B), n) = d$ by~(B3), $S(B)$ has order $n/d$ in $\Z_n$, forcing $c_1 = c_2$.
-Thus $\{\sigma_B^i(0) : 0 \le i < n\}$ has cardinality $n$ and $\sigma_B^n(0) = (n/d)S(B) \equiv 0 \pmod n$, so $\sigma_B$ is an $n$-cycle.
+Since $s(r) \in [1, H_n]$, every transition $(x, \sigma_s(x))$ is an arc of $T_n$.
+Because $\sigma_s(x) \bmod d = \tau(x \bmod d)$ and $\tau$ is bijective on $\Z_d$, the map $\sigma_s$ is injective on $\Z_n$: if $\sigma_s(x) = \sigma_s(y)$, then $\tau(x \bmod d) = \tau(y \bmod d)$, hence $x \bmod d = y \bmod d$, so $s(x \bmod d) = s(y \bmod d)$ and thus $x = y$.
+After $d$ steps from $x$, the residues modulo $d$ traverse all of $\Z_d$ once by~(iii), so $\sigma_s^d(x) = x + \Sigma(s)$ in $\Z_n$.
+Since $\gcd(\Sigma(s), n) = d$, the element $\Sigma(s)$ generates the subgroup $d\Z_n$ of order $n/d$ in $\Z_n$.
+Hence the $n/d$ iterates $\sigma_s^{jd}(0)$ ($0 \le j < n/d$) hit all $n/d$ elements congruent to $0 \pmod d$, and the intermediate steps hit every residue class modulo $d$, so $\sigma_s$ is a single $n$-cycle.
 
-For~(ii) and~(iii), $\tr^j(\sigma_B)(x) - x = \sigma_B(x - j) - (x - j) = s((x - j) \bmod d)$.
-As $j$ runs over $\{0, \dots, d-1\}$, $(x - j) \bmod d$ runs bijectively over $\Z_d$, and injectivity of $s$ yields~(ii) and~(iii).
+Moreover, $\tr^j(\sigma_s)(x) = x + s((x - j) \bmod d)$.
+For any $x \in \Z_n$ and any $a = s(r_0) \in \operatorname{Im}(s)$, the unique $j \in \{0, \dots, d-1\}$ satisfying $(x - j) \equiv r_0 \pmod d$ yields the unique cycle $\tr^j(\sigma_s)$ in the orbit that uses the arc $(x, x + a)$, because $s$ is injective on $\Z_d$.
+Finally, the $d$ cycles $\tr^j(\sigma_s)$ are distinct because $s$ is injective (so the step length from $0$ determines $j \bmod d$).
 \end{proof}
+
+\begin{definition}[Partial and complete decompositions]\label{def:decomp}
+Let $n \ge 3$ be odd and let $\mathcal{H} \subseteq [1, H_n]$ be a predicate (set) of \emph{holes}.
+A \emph{decomposition of $T_n$ with holes $\mathcal{H}$}, denoted $\mathcal{D}(n; \mathcal{H})$, is a finite collection $\{B_i\}_{i \in I}$ of good blocks of $T_n$ with pairwise disjoint ranges $\operatorname{Im}(B_i)$ that cover every non-unit arc length $a \in [1, H_n] \setminus \mathcal{H}$ with $\gcd(a, n) > 1$.
+When $\mathcal{H} = \emptyset$, we call $\mathcal{D}(n) = \mathcal{D}(n; \emptyset)$ a \emph{(complete) block decomposition} of $T_n$.
+An integer $y \in [1, H_n]$ is \emph{used} by $\mathcal{D}$ if $y \in \bigcup_{i \in I} \operatorname{Im}(B_i)$, and \emph{free} otherwise.
+Note that every free row $y$ of a complete block decomposition $\mathcal{D}(n)$ automatically satisfies $\gcd(y, n) = 1$.
+\end{definition}
 
 \begin{proposition}[Assembly Theorem]\label{prop:assembly}
-Let $B_1, \dots, B_t$ be good blocks for $T_n$ with arc-length sets $L_i = s_i(\Z_{d_i}) \subseteq \{1, \dots, M\}$ such that:
-\begin{enumerate}[label=\textup{(\roman*)}]
-  \item $L_1, \dots, L_t$ are pairwise disjoint;
-  \item every non-unit arc length $a \in \{1, \dots, M\}$ with $\gcd(a, n) > 1$ belongs to $\bigcup_{i=1}^t L_i$.
-\end{enumerate}
-Then $T_n$ admits a cyclic Hamilton cycle decomposition.
+Let $n \ge 3$ be odd.
+The tournament $T_n$ admits a cyclic Hamilton cycle decomposition if and only if it admits a complete block decomposition $\mathcal{D}(n)$.
 \end{proposition}
 
 \begin{proof}
-Each remaining arc length $a \in \{1, \dots, M\} \setminus \bigcup_{i=1}^t L_i$ satisfies $\gcd(a, n) = 1$ and forms a good $1$-block $(1, 0 \mapsto a)$.
-Applying Lemma~\ref{lem:block-orbit} to the resulting partition of $\{1, \dots, M\}$ gives a cyclic Hamilton cycle decomposition of $T_n$.
+Given a complete block decomposition $\mathcal{D}(n) = \{B_i\}_{i \in I}$, Lemma~\ref{lem:block-orbit} yields pairwise arc-disjoint $\tr$-orbits covering all arcs of lengths in $U = \bigcup_{i \in I} \operatorname{Im}(B_i)$.
+Every remaining arc length $a \in [1, H_n] \setminus U$ satisfies $\gcd(a, n) = 1$, so the single-step permutation $x \mapsto x + a$ is a $\tr$-fixed Hamilton cycle (a good $1$-block) covering all arcs of length $a$.
+Together these orbits partition $A(T_n)$ into a cyclic Hamilton cycle decomposition.
+
+Conversely, suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_n$.
+Partition $\mathcal{F}$ into $\tr$-orbits; for each orbit $\mathcal{O}$ of size $d = |\mathcal{O}| \mid n$ with $d > 1$, pick $\sigma \in \mathcal{O}$ and set $s(r) = \val(\sigma(r) - r)$ for $r \in \Z_d$.
+Because $\tr^d(\sigma) = \sigma$, the step length depends only on $x \bmod d$, and because the $d$ cycles in $\mathcal{O}$ are pairwise arc-disjoint, the $d$ values $s(0), \dots, s(d-1)$ are pairwise distinct and disjoint from the lengths used by all other orbits.
+Since $\sigma$ is a single $n$-cycle, the induced map $\tau(r) = r + s(r) \pmod{d}$ must be a single $d$-cycle on $\Z_d$ and $\sigma^d(x) = x + \Sigma(s)$ must have order $n/d$ in $\Z_n$, forcing $\gcd(\Sigma(s), n) = d$.
+Every non-unit arc length $a$ cannot belong to a $\tr$-fixed cycle ($d = 1$ forces $\gcd(a, n) = 1$), so it lies in the range of one of these $d$-blocks.
 \end{proof}
+
+A particularly useful special case of Definition~\ref{def:block} is the \emph{constant-residue block}.
+
+\begin{lemma}[Constant-residue block criterion]\label{lem:const-block}
+Let $n \ge 3$ be odd, $d \mid n$ with $d \ge 1$, and let $S \subseteq [1, H_n]$ be a set of cardinality $d$ such that $x \equiv t \pmod{d}$ for all $x \in S$, where $\gcd(t, d) = 1$.
+If $\gcd\!\bigl(\sum_{x \in S} x,\, n\bigr) = d$, then arranging $S$ in arbitrary order defines a good $d$-block of $T_n$ with range $S$.
+\end{lemma}
+
+\begin{proof}
+Regardless of ordering, $\tau(r) \equiv r + t \pmod{d}$ for every $r \in \Z_d$.
+Since $\gcd(t, d) = 1$, $\tau^j(0) \equiv jt \pmod{d}$ traverses all of $\Z_d$ as $j = 0, \dots, d-1$ and returns to $0$ at $j = d$.
+Conditions~(i), (ii), and~(iv) hold by hypothesis.
+\end{proof}
+
+\subsection{Divisor Exclusion and Proof of Necessity}
+
+The necessity direction of Theorem~\ref{thm:main} rests on a single elementary lemma governing the translation period of a cycle through an arc whose length divides $n$.
 
 \begin{lemma}[Divisor-Exclusion Lemma]\label{lem:div-excl}
-Let $\mathcal{F}$ be a cyclic Hamilton cycle decomposition of $T_n$, and for $\sigma \in \mathcal{F}$ let $d(\sigma) \ge 1$ be its minimal period under $\tr$.
-\begin{enumerate}[label=\textup{(\roman*)}]
-  \item $d(\sigma) \mid n$ and $1 \le d(\sigma) \le M = (n-1)/2$.
-  \item If $\sigma \in \mathcal{F}$ contains $(0, a)$ where $a \mid n$ and $1 < a \le M$, then $d(\sigma) \nmid a$.
-  \item If $\sigma, \tau \in \mathcal{F}$ satisfy $d(\sigma) \neq d(\tau)$, then the sets of outgoing arcs from $0$ of $\{\tr^i(\sigma) : 0 \le i < d(\sigma)\}$ and $\{\tr^j(\tau) : 0 \le j < d(\tau)\}$ are disjoint.
-\end{enumerate}
+Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_n$ ($n \ge 3$ odd), let $a \in \{1, \dots, H_n\}$ satisfy $\gcd(a, n) > 1$, and let $\sigma \in \mathcal{F}$ be the unique cycle containing the arc $(0, a)$.
+If $d = |\operatorname{orb}_{\tr}(\sigma)|$ is the minimal translation period of $\sigma$, then $d \nmid a$.
 \end{lemma}
 
 \begin{proof}
-(i) Since $\tr^n(\sigma) = \sigma$, we have $d(\sigma) \mid n$. The $d(\sigma)$ distinct cycles $\tr^j(\sigma) \in \mathcal{F}$ ($0 \le j < d(\sigma)$) leave $0$ along pairwise distinct arcs in $\{1, \dots, M\}$, so $d(\sigma) \le M$.
-
-(ii) If $d(\sigma) \mid a$, then $\tr^a(\sigma) = \sigma$, so $\sigma(x + a) = \sigma(x) + a$ for all $x \in \Z_n$.
-Since $\sigma(0) = a$, induction gives $\sigma^j(0) = ja$ in $\Z_n$ for all $j \ge 0$.
-Setting $r = n/a$ gives $\sigma^r(0) = n \equiv 0 \pmod n$, forcing $n \mid r = n/a$ since $\sigma$ is an $n$-cycle, contradicting $a > 1$.
-
-(iii) Every $\tr^i(\sigma)$ has minimal period $d(\sigma)$. If $\tr^i(\sigma)(0) = \tr^j(\tau)(0)$, uniqueness of the cycle in $\mathcal{F}$ through that arc gives $\tr^i(\sigma) = \tr^j(\tau)$, forcing $d(\sigma) = d(\tau)$.
+Suppose toward a contradiction that $d \mid a$.
+Since $\tr^d(\sigma) = \sigma$, we have $\sigma(x + d) = \sigma(x) + d$ for all $x \in \Z_n$, and hence $\sigma(x + a) = \sigma(x) + a$ by induction on $a / d$.
+Because $\sigma(0) = a$, it follows by induction on $t \ge 0$ that $\sigma^t(0) = ta$ in $\Z_n$.
+Setting $t = n / \gcd(a, n)$ (which satisfies $1 \le t < n$ because $\gcd(a, n) > 1$) gives $\sigma^t(0) = (a / \gcd(a, n)) \cdot n = 0$ in $\Z_n$, contradicting that $\sigma$ is a single $n$-cycle.
 \end{proof}
 
-% ============================================================================
-\section{Non-Existence for Prime Powers, $T_{15}$, and $T_{21}$}\label{sec:nonexist}
-% ============================================================================
-
-\begin{proof}[Proof of Theorem~\ref{thm:nonexist}\textup{(i)} (Odd prime powers)]
-Let $n = p^k$ with $p \ge 3$ prime and $k \ge 2$, and suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_n$.
-Set $a = p^{k-1}$; then $1 < a$ and $2a < 3a \le pa = n$, so $1 < a \le (n-1)/2$.
-Let $\sigma \in \mathcal{F}$ be the cycle through $(0, a)$.
-By Lemma~\ref{lem:div-excl}(i)--(ii), $d(\sigma)$ is a proper divisor of $p^k$ that does not divide $p^{k-1}$, which is impossible.
-\end{proof}
-
-\begin{lemma}\label{lem:period3}
-Suppose $3 \mid n$ and $\sigma \in \mathcal{F}$ is a Hamilton cycle in a cyclic Hamilton cycle decomposition of $T_n$ with $d(\sigma) = 3$.
-Then there exist pairwise distinct $s_0, s_1, s_2 \in \{1, \dots, M\}$ with $s_0 = \sigma(0)$ such that $\sigma(x) = x + s_{x \bmod 3}$ for all $x \in \Z_n$; the outgoing arcs from $0$ of $\sigma, \tr(\sigma), \tr^2(\sigma)$ are $s_0, s_2, s_1$; and $s_0 \equiv s_1 \equiv s_2 \not\equiv 0 \pmod 3$.
-\end{lemma}
-
-\begin{proof}
-Since $d(\sigma) = 3$, $\sigma(x + 3) = \sigma(x) + 3$, so $s_r := \operatorname{val}(\sigma(r) - r) \in \{1, \dots, M\}$ ($r \in \{0, 1, 2\}$) satisfies $\sigma(x) = x + s_{x \bmod 3}$, $\tr^0(\sigma)(0) = s_0$, $\tr^1(\sigma)(0) = \sigma(2) - 2 = s_2$, and $\tr^2(\sigma)(0) = \sigma(1) - 1 = s_1$.
-Distinctness of $\sigma, \tr(\sigma), \tr^2(\sigma)$ makes $s_0, s_1, s_2$ pairwise distinct.
-Because $\sigma$ is a single $n$-cycle and $3 \mid n$, its reduction $r \mapsto r + s_r \pmod 3$ must be a single $3$-cycle on $\Z_3$, forcing $s_0 \equiv s_1 \equiv s_2 \equiv 1$ or $2 \pmod 3$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:nonexist}\textup{(ii)} ($n = 15$)]
-Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_{15}$ ($M = 7$), and let $\sigma \in \mathcal{F}$ pass through $(0, 5)$.
-By Lemma~\ref{lem:div-excl}(i)--(ii), $d(\sigma) \mid 15$, $d(\sigma) \le 7$, and $d(\sigma) \nmid 5$, forcing $d(\sigma) = 3$.
-By Lemma~\ref{lem:period3}, $s_0 = 5, s_1, s_2$ are three pairwise distinct elements of $\{1, \dots, 7\}$ congruent to $5 \equiv 2 \pmod 3$, contradicting $|\{1, \dots, 7\} \cap (3\Z + 2)| = |\{2, 5\}| = 2 < 3$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:nonexist}\textup{(iii)} ($n = 21$)]
-Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_{21}$ ($M = 10$).
-Let $\sigma \in \mathcal{F}$ pass through $(0, 7)$ and $\tau \in \mathcal{F}$ pass through $(0, 3)$.
-The divisors of $21$ at most $10$ are $\{1, 3, 7\}$.
-By Lemma~\ref{lem:div-excl}(i)--(ii), $d(\sigma) \nmid 7$ forces $d(\sigma) = 3$, and $d(\tau) \nmid 3$ forces $d(\tau) = 7$.
-
-Applying Lemma~\ref{lem:period3} to $\sigma$ (with $s_0 = 7 \equiv 1 \pmod 3$), the three outgoing arcs $\{7, s_1, s_2\} \subseteq \{1, \dots, 10\}$ satisfy $s_1 \equiv s_2 \equiv 1 \pmod 3$.
-Since $\{1, \dots, 10\} \cap (3\Z + 1) = \{1, 4, 7, 10\}$, the unordered pair $\{s_1, s_2\}$ has only three possibilities:
-\[
-  \{s_1, s_2\} \in \bigl\{\,\{1, 4\},\; \{1, 10\},\; \{4, 10\}\,\bigr\}.
-\]
-Let $c_j = \operatorname{val}(\tr^j(\tau)(0)) \in \{1, \dots, 10\}$ for $0 \le j \le 6$.
-Because $d(\sigma) = 3 \neq 7 = d(\tau)$, Lemma~\ref{lem:div-excl}(iii) implies that $\{7, s_1, s_2\}$ and $\{c_0, \dots, c_6\}$ are disjoint and together exhaust $\{1, \dots, 10\}$, so
-\begin{equation}\label{eq:t21-sum}
-  7 + s_1 + s_2 + \sum_{j=0}^{6} c_j = \sum_{i=1}^{10} i = 55.
-\end{equation}
-Since $d(\tau) = 7$, the displacement $x \mapsto \tau(x) - x$ is constant on each coset $-j + 7\Z_{21}$ (size~$3$), taking the value $\tau(-j) + j = \tr^j(\tau)(0) \equiv c_j \pmod{21}$.
-Because $\tau$ is a bijection on $\Z_{21}$,
-\[
-  0 = \sum_{x \in \Z_{21}} \bigl(\tau(x) - x\bigr) \equiv 3 \sum_{j=0}^{6} c_j \pmod{21},
-\]
-whence $\sum_{j=0}^{6} c_j \equiv 0 \pmod 7$.
-Reducing~\eqref{eq:t21-sum} modulo~$7$ yields $s_1 + s_2 \equiv 55 \equiv 6 \pmod 7$.
-Checking all three candidate pairs:
-\begin{enumerate}[label=\textup{(\alph*)}]
-  \item $\{1, 4\}$: $1 + 4 = 5 \not\equiv 6 \pmod 7$;
-  \item $\{1, 10\}$: $1 + 10 = 11 \equiv 4 \not\equiv 6 \pmod 7$;
-  \item $\{4, 10\}$: $4 + 10 = 14 \equiv 0 \not\equiv 6 \pmod 7$ (and also $7 + 4 + 10 = 21 \equiv 0 \pmod{21}$, so $\sigma^3(0) = 0$, directly violating Hamiltonicity).
-\end{enumerate}
-No candidate survives, completing the proof.
-\end{proof}
-
-% ============================================================================
-\section{The Boundary Families $T_{3q}$ ($q \ge 11$) and $T_{5q}$ ($q \ge 7$)}\label{sec:boundary}
-% ============================================================================
-
-\subsection{The Universal Zig-Zag Walk $T_3$}\label{subsec:T3}
-
-All three constructive families in this paper ($T_{3q}$, $T_{5q}$, and $T_{pq}$ for $7 \le p < q$) share a single closed walk on $\{0, 1, \dots, 2k\}$.
-For any integer $k \ge 1$, define $T_3^{(k)} : \{0, 1, \dots, 2k\} \to \{0, 1, \dots, 2k\}$ by
-\begin{equation}\label{eq:T3-def}
-  T_3^{(k)}(x) = \begin{cases}
-    k - x & \text{if } 0 \le x \le k \text{ and } 2x < k, \\
-    x + k & \text{if } x = \lfloor (k+1)/2 \rfloor, \\
-    k + 1 - x & \text{if } \lfloor (k+1)/2 \rfloor < x \le k, \\
-    3k + 1 - x & \text{if } k < x \le \lfloor 3k/2 \rfloor, \\
-    3k - x & \text{if } \lfloor 3k/2 \rfloor < x < 2k, \\
-    0 & \text{if } x = 2k.
-  \end{cases}
-\end{equation}
-
-\begin{lemma}[Zig-Zag Cycle Lemma]\label{lem:T3}
-For every $k \ge 1$, $T_3^{(k)}$ is a single $(2k+1)$-cycle on $\{0, 1, \dots, 2k\}$ with explicit orbit $(T_3^{(k)})^t(0) = P_k(t)$ ($0 \le t \le 2k$) and $(T_3^{(k)})^{2k+1}(0) = 0$, where
-\[
-  P_k(t) = \begin{cases}
-    t/2 & \text{if } t \le k \text{ and } t \text{ is even}, \\
-    k - (t-1)/2 & \text{if } t \le k \text{ and } t \text{ is odd}, \\
-    2k - (2k - t)/2 & \text{if } t > k \text{ and } 2k - t \text{ is even}, \\
-    k + 1 + (2k - t - 1)/2 & \text{if } t > k \text{ and } 2k - t \text{ is odd}.
-  \end{cases}
-\]
-Moreover, as $x$ runs over $\{0, \dots, 2k\}$, the coordinate displacements $T_3^{(k)}(x) - x \pmod{2k+1}$ consist of:
-\begin{itemize}
-  \item $+j$ for each $j \in \{1, \dots, k\}$ once (from $2x < k$ with $j = k - 2x$, and $k < x \le \lfloor 3k/2 \rfloor$ with $j = 3k + 1 - 2x$);
-  \item $-v$ for each $v \in \{1, \dots, k-1\}$ once (from $\lfloor (k+1)/2 \rfloor < x \le k$ with $v = 2x - (k+1)$, and $\lfloor 3k/2 \rfloor < x < 2k$ with $v = 2x - 3k$);
-  \item one extra $+k$ (at $x = \lfloor (k+1)/2 \rfloor$) and one extra $+1$ (at $x = 2k$).
-\end{itemize}
-\end{lemma}
-
-\begin{proof}
-Direct verification from~\eqref{eq:T3-def} shows $P_k(0) = 0$, $T_3^{(k)}(P_k(t)) = P_k(t+1)$ for $0 \le t < 2k$, and $T_3^{(k)}(P_k(2k)) = T_3^{(k)}(2k) = 0$: $P_k$ zig-zags inward across $\{0, \dots, k\}$ to $P_k(k) = \lfloor (k+1)/2 \rfloor$, jumps by $+k$ to the center of $\{k+1, \dots, 2k\}$, zig-zags outward to $P_k(2k) = 2k$, and closes via $2k \to 0$.
-Every $y \in \{0, \dots, 2k\}$ occurs once as $P_k(t)$ (explicitly $t = 2y$ if $2y \le k$; $2(k-y)+1$ if $k < 2y \le 2k$; $2y - 2k$ if $3k < 2y \le 4k$; $4k - 2y + 1$ if $2k < 2y \le 3k$).
-The two positive branches cover opposite parities of $j \in \{1, \dots, k\}$ once each, and the two negative branches cover opposite parities of $v \in \{1, \dots, k-1\}$ once each.
-\end{proof}
-
-\subsection{The Family $T_{3q}$ ($q \ge 11$)}\label{subsec:3q}
-
-Let $q = 2k + 1 \ge 11$ be prime ($k \ge 5$, $3 \nmid q$), $r_0 := q \bmod 3 \in \{1, 2\}$, and $M = (3q - 1)/2 = 3k + 1$.
-The non-unit arc lengths are $\{3, 6, \dots, 3k\} \cup \{q\}$.
-
-\emph{Small block $B_3$ (size~$3$).} Define $t : \Z_3 \to \{1, \dots, 3k+1\}$ by $t(0) = q$, $t(1) = r_0$, $t(2) = r_0 + 3$.
-Since $1 \le r_0 < r_0 + 3 \le 5 < 11 \le q \le 3k + 1$, $t$ is injective into $[1, 3k+1]$.
-Modulo~$3$, $t(r) \equiv r_0 \not\equiv 0 \pmod 3$ for all $r$, so $\tau_{B_3}(r) = r + r_0$ is a $3$-cycle.
-Its total sum $S(B_3) = q + 2r_0 + 3$ is divisible by~$3$ and satisfies $0 < S(B_3)/3 \le (q + 7)/3 < q$, whence $\gcd(S(B_3), 3q) = 3$. Thus $B_3$ is a good block covering~$q$.
-
-\emph{Large block $B_q(b)$ (size~$q$).} Identify $r \in \Z_q$ with its coordinate $x \in \{0, \dots, 2k\}$ satisfying $3x \equiv r \pmod q$.
-For $b \in \{\mathrm{false}, \mathrm{true}\}$ and $1 \le v \le k - 1$, set
-\begin{equation}\label{eq:negArc3}
-  \negArc(k, b, v) = \begin{cases}
-    r_0 + 6 & \text{if } b = \mathrm{true} \text{ and } 3v + r_0 + 6 = q, \\
-    q - 3v & \text{otherwise, if } 3v \le k, \\
-    2q - 3v & \text{otherwise (}3v > k\text{)},
-  \end{cases}
-\end{equation}
-and define $G(k, b, x)$ for $0 \le x \le 2k$ by
-\begin{equation}\label{eq:G3}
-  G(k, b, x) = \begin{cases}
-    3(k - 2x) & \text{if } x \le k \text{ and } 2x < k, \\
-    k - 1 & \text{if } x = \lfloor (k+1)/2 \rfloor, \\
-    \negArc(k, b, 2x - (k+1)) & \text{if } \lfloor (k+1)/2 \rfloor < x \le k, \\
-    3(3k + 1 - 2x) & \text{if } k < x \le \lfloor 3k/2 \rfloor, \\
-    \negArc(k, b, 2x - 3k) & \text{if } \lfloor 3k/2 \rfloor < x < 2k, \\
-    q + 3 & \text{if } x = 2k.
-  \end{cases}
-\end{equation}
-
-\begin{proposition}\label{prop:3q}
-For every prime $q = 2k + 1 \ge 11$, $T_{3q}$ admits a cyclic Hamilton cycle decomposition.
+\begin{proposition}[Non-existence for proper prime powers]\label{prop:nonexist-pp}
+Let $p$ be an odd prime and $\alpha \ge 2$.
+Then $T_{p^\alpha}$ admits no cyclic Hamilton cycle decomposition.
 \end{proposition}
 
 \begin{proof}
-One checks immediately that $G(k, b, x) + 3x \equiv 3\,T_3^{(k)}(x) \pmod q$ for all $x$ (since $k - 1 = 3k - q \equiv 3k \pmod q$ and $q + 3 \equiv 3 \pmod q$).
-Assume either $b = \mathrm{false}$, or ($b = \mathrm{true}$ and $k \ge 8$).
-Partitioning all values of $G(k, b, \cdot)$ and $B_3$ by residue class modulo~$3$ (noting $2(k-1) = q - 3 \equiv r_0 \pmod 3$, so $k - 1 \equiv -r_0 \pmod 3$):
-\begin{center}
-\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}llll@{}}
-\toprule
-Class mod $3$ & Source & Values & Interval \\
-\midrule
-$0 \pmod 3$ & $B_q$ (pos.\ steps) & $3j$ ($1 \le j \le k$) & $[3,\, 3k]$ \\
-\addlinespace[3pt]
-$r_0 \pmod 3$ & $B_3$ & $r_0,\; r_0 + 3$ & $[1,\, 5]$ \\
-              & $B_q$ (flip, $k \ge 8$) & $r_0 + 6$ (if $b=\mathrm{true}$) & $[7,\, 8]$ \\
-              & $B_q$ ($\negArc$, $3v \le k$) & $q - 3v$ ($1 \le v \le \lfloor k/3 \rfloor$) & $[k+1,\, 2k-2]$ \\
-              & $B_3$ & $q = 2k+1$ & $\{2k+1\}$ \\
-              & $B_q$ ($x = 2k$) & $q + 3 = 2k+4$ & $\{2k+4\}$ \\
-\addlinespace[3pt]
-$-r_0 \pmod 3$ & $B_q$ ($x = \lfloor(k+1)/2\rfloor$) & $k - 1$ & $\{k-1\}$ \\
-               & $B_q$ ($\negArc$, $3v > k$) & $2q - 3v$ ($\lfloor k/3 \rfloor < v \le k-1$, $v \neq v_0$) & $[k+5,\, 3k+1]$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-Within each residue class the subintervals are strictly separated and contained in $[1, 3k+1]$ (for $k \ge 5$, $r_0 + 3 \le 5 < 6 \le k+1$; for $k \ge 8$, $r_0 + 6 \le 8 < 9 \le k+1$, and $v_0 = (q - r_0 - 6)/3$ satisfies $k < 3v_0 = 2k - r_0 - 5 \le 3k - 3$; in class $-r_0 \pmod 3$, $k - 1 < k + 5 = 2q - 3(k-1)$ and $2q - (k+1) = 3k + 1$).
-Thus $G(k, b, \cdot)$ is injective into $[1, 3k+1]$, disjoint from $B_3$, and covers $\{3, 6, \dots, 3k\}$.
+Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_{p^\alpha}$, and let $\sigma \in \mathcal{F}$ be the cycle containing the arc $(0, p^{\alpha-1})$.
+Since $p \ge 3$ and $\alpha \ge 2$, we have $1 < p^{\alpha-1} \le (p^\alpha - 1)/2$.
+The orbit size $d = |\operatorname{orb}_{\tr}(\sigma)|$ divides $p^\alpha$, so $d = p^j$ for some $0 \le j \le \alpha$.
+Because $d \le |\mathcal{F}| = (p^\alpha - 1)/2 < p^\alpha$, we cannot have $j = \alpha$.
+Hence $j \le \alpha - 1$, so $d = p^j \mid p^{\alpha-1}$, contradicting Lemma~\ref{lem:div-excl}.
+\end{proof}
 
-Finally, we pick $b$ with $3 \nmid \sum_{x=0}^{2k} G(k, b, x)$.
-For $q = 11$ ($k = 5$) and $q = 13$ ($k = 6$), direct evaluation with $b = \mathrm{false}$ gives
+\begin{proposition}[Non-existence for $T_{15}$]\label{prop:nonexist-15}
+The carousel tournament $T_{15}$ admits no cyclic Hamilton cycle decomposition.
+\end{proposition}
+
+\begin{proof}
+Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_{15}$ ($H_{15} = 7$).
+By Proposition~\ref{prop:assembly}, $\mathcal{F}$ corresponds to a family of pairwise disjoint good blocks covering all non-units in $\{1, \dots, 7\}$, namely $\{3, 5, 6\}$.
+Every block size $d > 1$ divides $15$ and satisfies $d \le H_{15} = 7$, so $d \in \{3, 5\}$.
+Let $B$ be the block containing the arc length $5$; by Lemma~\ref{lem:div-excl}, its size $d$ does not divide $5$, so $d = 3$.
+Similarly, the block(s) containing $3$ and $6$ must have size $5$ (since $3 \mid 3$ and $3 \mid 6$).
+Because $3 + 5 = 8 > 7 = H_{15}$, no disjoint $3$-block and $5$-block can coexist inside $\{1, \dots, 7\}$, a contradiction.
+\end{proof}
+
+\begin{proposition}[Non-existence for $T_{21}$]\label{prop:nonexist-21}
+The carousel tournament $T_{21}$ admits no cyclic Hamilton cycle decomposition.
+\end{proposition}
+
+\begin{proof}
+Suppose $\mathcal{F}$ is a cyclic Hamilton cycle decomposition of $T_{21}$ ($H_{21} = 10$), and let $\{B_i\}$ be the corresponding family of good blocks of sizes $d_i > 1$ covering the non-units $\{3, 6, 7, 9\} \subseteq \{1, \dots, 10\}$.
+Every $d_i > 1$ divides $21$ and satisfies $d_i \le 10$, so $d_i \in \{3, 7\}$.
+By Lemma~\ref{lem:div-excl}:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item the block $B_1$ containing $7$ has size $d_1 \nmid 7$, hence $d_1 = 3$;
+\item any block containing $3$, $6$, or $9$ has size $d \nmid 3$, hence $d = 7$.
+\end{itemize}
+Because $3 + 7 = 10 = H_{21}$, there are \emph{exactly two} blocks: one $3$-block $B_1$ (containing $7$) and one $7$-block $B_2$ (containing $3, 6, 9$), whose ranges partition $\{1, 2, \dots, 10\}$.
+
+Let $\operatorname{Im}(B_1) = \{7, a, b\}$ with $1 \le a < b \le 10$.
+Condition~(iv) of Definition~\ref{def:block} requires $3 \mid (7 + a + b)$ and $7 \nmid (7 + a + b)$ (for $B_1$), and $7 \mid \Sigma(B_2)$ (for $B_2$).
+Since $\sum_{x=1}^{10} x = 55 = \Sigma(B_1) + \Sigma(B_2)$, the condition $7 \mid \Sigma(B_2)$ forces
+\[
+  a + b \;\equiv\; 7 + a + b \;=\; \Sigma(B_1) \;\equiv\; 55 \;\equiv\; 6 \pmod{7}.
+\]
+Meanwhile, $B_1$ is a good $3$-block, so its projected map $\tau(r) = r + s(r) \pmod{3}$ must be a single $3$-cycle on $\Z_3$.
+Since $7 \equiv 1 \pmod{3}$ and $a + b \equiv -7 \equiv 2 \pmod{3}$, the residues $(a \bmod 3, b \bmod 3)$ must be either $(1, 1)$ or $(0, 2)$.
+However, $3, 6, 9 \in \operatorname{Im}(B_2)$, so neither $a$ nor $b$ is divisible by $3$; hence $a \equiv b \equiv 1 \pmod{3}$.
+The elements of $\{1, \dots, 10\} \setminus \{7\}$ congruent to $1 \pmod{3}$ are precisely $\{1, 4, 10\}$, leaving only three candidate pairs $\{a, b\}$:
+\begin{enumerate}[leftmargin=2.2em,itemsep=1pt]
+\item $\{a, b\} = \{1, 4\}$: then $a + b = 5 \not\equiv 6 \pmod{7}$.
+\item $\{a, b\} = \{1, 10\}$: then $a + b = 11 \equiv 4 \not\equiv 6 \pmod{7}$.
+\item $\{a, b\} = \{4, 10\}$: then $a + b = 14 \equiv 0 \not\equiv 6 \pmod{7}$ (and in addition $\Sigma(B_1) = 4 + 7 + 10 = 21 \equiv 0 \pmod{21}$, violating $\gcd(\Sigma(B_1), 21) = 3$).
+\end{enumerate}
+Every candidate pair fails, completing the proof.
+\end{proof}
+
+Notice how Proposition~\ref{prop:nonexist-21} pins down the exact mechanism separating $T_{21}$ from undirected $K_{21}$: in $K_{21}$, one may negate step lengths modulo $21$, freeing the sign of $a$ and $b$ in the sum $7 \pm a \pm b \equiv 6 \pmod 7$; in $T_{21}$, the carousel orientation locks every step length to $+[1, 10]$, eliminating all three residue-$1$ pairs modulo $3$.
+
+% ============================================================================
+\section{Lifts, Modular Counting, and the Six-Template Theorem}\label{sec:mblock}
+% ============================================================================
+
+We now turn to the constructive direction of Theorem~\ref{thm:main}.
+Throughout Sections~\ref{sec:mblock} and~\ref{sec:intro-engine}, let $m = 2k + 1 \ge 3$ and $P = 2h + 1 \ge 5$ be odd integers with $\gcd(P, m) = 1$, and set $n = Pm$ and $H_n = (Pm - 1)/2$.
+
+\subsection{Lift Partition and Modular Counting}
+
+For any integer $x$, define its \emph{fold} modulo $m$ by
+\[
+  \fold_m(x) \;=\; \min\bigl(x \bmod m,\; m - (x \bmod m)\bigr) \in \{0, 1, \dots, k\}.
+\]
+The arc lengths $\{1, 2, \dots, H_n\}$ of $T_{Pm}$ partition cleanly into $h$ multiples of $m$ together with $k$ disjoint \emph{rows}, one for each $y \in \{1, \dots, k\}$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item the \emph{multiples}: $c m$ for $1 \le c \le h$;
+\item the \emph{forward lifts} of row $y$: $y + cm$ for $0 \le c \le h$ (there are $h + 1$ of them);
+\item the \emph{backward lifts} of row $y$: $cm - y$ for $1 \le c \le h$ (there are $h$ of them).
+\end{itemize}
+Altogether, each row $y \in [1, k]$ has $P = 2h + 1$ lifts in $[1, H_n]$, forming the set $\mathcal{L}_P(m; y)$ of all $x \in [1, H_n]$ with $\fold_m(x) = y$.
+Notice that $1 + h + k(2h+1) = (Pm + 1)/2$, so the multiples and the $k$ lift sets $\mathcal{L}_P(m; y)$ partition $[1, H_n]$ exactly.
+
+When $P = p^a$ is an odd prime power ($p$ prime, $p \nmid m$, $a \ge 1$) with $N = p^{a-1}$, the distribution of lifts across residue classes modulo $p$ and $p^2$ is governed by the following elementary counting lemma.
+
+\begin{lemma}[Modular Counting Lemma]\label{lem:counting}
+Let $m = 2k + 1 \ge 3$ be odd, let $p$ be an odd prime with $p \nmid m$, let $a \ge 1$, and set $P = p^a$, $N = p^{a-1}$, $h = (P-1)/2$.
+For every row $y \in [1, k]$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item Exactly $N$ lifts in $\mathcal{L}_P(m; y)$ are divisible by $p$, split as $(N+1)/2$ in one orientation and $(N-1)/2$ in the other.
+  Their parameter indices $c$ form a single residue class $c \equiv -y m^{-1} \pmod{p}$ (forward) and $c \equiv y m^{-1} \pmod{p}$ (backward).
+\item For every residue $t \in \{0, 1, \dots, p-1\}$ and each orientation (forward or backward), the number of lifts of row $y$ in that orientation congruent to $t \pmod{p}$ is either $(N-1)/2$ or $(N+1)/2$.
+  In particular, the total number of lifts in $\mathcal{L}_P(m; y)$ congruent to $t \pmod{p}$ lies in $\{N - 1, N, N + 1\}$.
+\item For every residue $r \in \{0, 1, \dots, p^2 - 1\}$ and each orientation, at most $\lceil (h+1)/p^2 \rceil$ lifts of row $y$ in that orientation are congruent to $r \pmod{p^2}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $p \nmid m$, the maps $c \mapsto y + cm$ and $c \mapsto cm - y$ are bijections on $\Z_p$ and on $\Z_{p^2}$.
+The forward parameter range $[0, h]$ has length $h + 1 = (pN + 1)/2$, and the backward range $[1, h]$ has length $h = (pN - 1)/2$.
+Because $p$ and $N$ are odd, $(pN + 1)/2 = p \cdot \frac{N-1}{2} + \frac{p+1}{2}$ and $(pN - 1)/2 = p \cdot \frac{N-1}{2} + \frac{p-1}{2}$.
+An interval of $p q_0 + r_0$ consecutive integers ($0 < r_0 < p$) meets every residue class modulo $p$ either $q_0$ or $q_0 + 1$ times, giving~(ii).
+Moreover, the total number of elements of $[0, h]$ with $y + cm \equiv 0 \pmod{p}$ plus the elements of $[1, h]$ with $cm - y \equiv 0 \pmod{p}$ counts the solutions to $z \equiv y \pmod{m}$ and $p \mid z$ in $\{-(P-1)m/2, \dots, (P-1)m/2\}$: an interval of $P = pN$ consecutive residues modulo $P$, which meets $p\Z$ exactly $N$ times.
+Since each orientation meets it $(N \pm 1)/2$ times by~(ii), their sum $N$ forces one to be $(N+1)/2$ and the other $(N-1)/2$, proving~(i).
+Part~(iii) follows immediately from bijectivity modulo $p^2$ on an interval of length $\le h + 1$.
+\end{proof}
+
+\subsection{Orientation Criterion and Valid Walks on \texorpdfstring{$\Z_P$}{Z\_P}}
+
+Fix an odd modulus $P = 2h + 1 \ge 5$, an odd cofactor $m = 2k + 1 \ge 3$ with $\gcd(P, m) = 1$, and a unit row $v \in [1, k]$ with $\gcd(v, m) = 1$ and $P \nmid v$.
+Set
+\[
+  w \;=\; v m^{-1} \in \Z_P \setminus \{0\}, \qquad W \;=\; \val(w) \in \{1, 2, \dots, 2h\}.
+\]
+In units of $m$ modulo $P$, the multiples $cm$ ($1 \le c \le h$) correspond to the residues $1, 2, \dots, h \in \Z_P$; a forward lift $v + cm$ ($0 \le c \le h$) satisfies $(v + cm)m^{-1} \equiv w + c \pmod{P}$; and a backward lift $cm - v$ ($1 \le c \le h$) satisfies $(cm - v)m^{-1} \equiv c - w \pmod{P}$.
+Thus a nonzero signed move $\mu \in [-h, h] \setminus \{0\}$ is realized modulo $P$ by:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item a forward lift of $v$ if and only if $\val(\mu - w) \le h$ (with unique index $c_f(\mu) = \val(\mu - w) \in [0, h]$);
+\item a backward lift of $v$ if and only if $1 \le \val(\mu + w) \le h$ (with unique index $c_b(\mu) = \val(\mu + w) \in [1, h]$).
+\end{itemize}
+Because $\mu \neq 0$, the lift $x \in \mathcal{L}_P(m; v)$ realizing $m\mu \pmod{P}$ is never divisible by $P$.
+
+\begin{definition}[Valid walk and orientation]\label{def:walk}
+A \emph{valid walk} on $\Z_P$ ($P = 2h + 1$) consists of a bijection $Y : \{0, \dots, 2h\} \to \{0, \dots, 2h\}$, signed moves $M(t) \in [-h, h] \setminus \{0\}$ satisfying $Y(t+1) \equiv Y(t) + M(t) \pmod{P}$ (indices modulo $P$), and a subset $D \subseteq \{0, \dots, 2h\}$ of $h$ \emph{designated times} such that $\{M(t) : t \in D\} = \{1, 2, \dots, h\}$.
+The $h + 1$ remaining times $t \notin D$ are the \emph{extras}.
+
+An \emph{admissible orientation} for $W \in [1, 2h]$ is a partition of the extras into $F$ \emph{forward} extras and $B = h + 1 - F$ \emph{backward} extras such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item every forward extra $\mu = M(t)$ satisfies $\val(\mu - w) \le h$, and every backward extra satisfies $1 \le \val(\mu + w) \le h$;
+\item if two distinct extra times $t \neq t'$ have equal move $M(t) = M(t')$, one is forward and the other is backward (so no move value appears with multiplicity $> 2$, and every duplicate gets opposite orientations);
+\item the balance satisfies $2F - (h + 1) = F - B \in \{\pm 1, \pm 2\}$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Block assembly from an oriented walk]\label{lem:walk-to-block}
+Let $P = 2h + 1 \ge 5$ and $m = 2k + 1 \ge 3$ be odd with $\gcd(P, m) = 1$, and let $v \in [1, k]$ satisfy $\gcd(v, m) = 1$ and $P \nmid v$.
+Given a valid walk $(Y, M, D)$ on $\Z_P$ and an admissible orientation for $W = \val(v m^{-1})$ with forward extra indices $S_f \subseteq [0, h]$ and backward extra indices $S_b \subseteq [1, h]$, assigning:
+\[
+  s(m Y(t) \bmod P) \;=\;
+  \begin{cases}
+    M(t)\, m & \text{if } t \in D,\\
+    v + c_f(M(t))\, m & \text{if } t \notin D \text{ is forward},\\
+    c_b(M(t))\, m - v & \text{if } t \notin D \text{ is backward},
+  \end{cases}
+\]
+defines a good $P$-block $B$ of $T_{Pm}$ (an \emph{$M$-block} on row $v$) such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $\operatorname{Im}(B) = \{cm : 1 \le c \le h\} \cup \{v + cm : c \in S_f\} \cup \{cm - v : c \in S_b\}$;
+\item $|S_f| + |S_b| = h + 1$ and $2|S_f| - (h+1) \in \{\pm 1, \pm 2\}$, so $|S_f|, |S_b| \le \lfloor (h+3)/2 \rfloor$;
+\item no element of $\operatorname{Im}(B)$ is divisible by $P$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\gcd(m, P) = 1$ and $Y$ is a bijection on $\Z_P$, the map $t \mapsto m Y(t) \bmod P$ is a bijection, so $s$ is well-defined on $\Z_P$.
+For each $t$, $s(m Y(t)) \equiv m M(t) \pmod{P}$, so the projected transition satisfies $\tau(m Y(t)) = m(Y(t) + M(t)) = m Y(t+1) \pmod{P}$, which is a single $P$-cycle on $\Z_P$.
+All $h$ multiples $cm$ are distinct from all lifts of $v$ (since $1 \le v \le k < m$); forward lifts are distinct from backward lifts (since $v \not\equiv -v \pmod m$ for odd $m$); and within each orientation, injectivity follows from condition~(ii) of Definition~\ref{def:walk} (distinct moves in $[-h, h]$ have distinct residues mod $P$, and duplicates receive opposite orientations).
+Every step lies in $[1, H_{Pm}]$ and is non-zero mod $P$ because $M(t) \neq 0$.
+
+Finally, $P \mid \Sigma(B)$ holds automatically from the cycle condition, while modulo $m$ every multiple contributes $0$, every forward extra contributes $+v$, and every backward extra contributes $-v$, giving
+\[
+  \Sigma(B) \;\equiv\; (|S_f| - |S_b|)\, v \;\equiv\; \bigl(2|S_f| - (h+1)\bigr)\, v \pmod{m}.
+\]
+Because $m$ is odd, $\gcd(v, m) = 1$, and $2|S_f| - (h+1) \in \{\pm 1, \pm 2\}$, we have $\gcd(\Sigma(B), m) = 1$.
+Since $\gcd(P, m) = 1$, this yields $\gcd(\Sigma(B), Pm) = P$, proving that $B$ is a good $P$-block.
+\end{proof}
+
+Note an important structural feature of Lemma~\ref{lem:walk-to-block}: primality of $P$ is never required, as only $\gcd(P, m) = 1$ and the oddness of $P$ and $m$ enter.
+Moreover, any extra move $\mu$ realizable in both orientations (a \emph{free extra}) may be oriented freely provided $2F - (h+1) \in \{\pm 1, \pm 2\}$.
+We exploit this \emph{orientation freedom} in Section~\ref{sec:bases} to keep small units out of the $M$-block.
+
+\subsection{The Six Zig-Zag Templates and \texorpdfstring{Theorem~\ref{thm:mblock}}{the Six-Template Theorem}}
+
+On any discrete interval $[s, s + L - 1]$ of length $L \ge 1$, define the four \emph{zig-zag traversal modes} ($0 \le i < L$):
 \begin{align*}
-  \bigl(G(5, \mathrm{false}, x)\bigr)_{x=0}^{10} &= (15, 9, 3, 4, 16, 10, 12, 6, 8, 13, 14), & \text{sum } &= 110 \equiv 2 \pmod 3, \\
-  \bigl(G(6, \mathrm{false}, x)\bigr)_{x=0}^{12} &= (18, 12, 6, 5, 10, 17, 11, 15, 9, 3, 7, 14, 16), & \text{sum } &= 143 \equiv 2 \pmod 3.
+  \mathrm{iL}(s, L; i) &= s + z_L(i), & \mathrm{iR}(s, L; i) &= s + L - 1 - z_L(i),\\
+  \mathrm{oR}(s, L; i) &= s + z_L(L - 1 - i), & \mathrm{oL}(s, L; i) &= s + L - 1 - z_L(L - 1 - i),
 \end{align*}
-For every prime $q \ge 17$, we have $k \ge 8$ (as $k = 7$ gives $q = 15$, composite), and flipping $b$ from $\mathrm{false}$ to $\mathrm{true}$ decreases $G$ by $q$ at the unique coordinate $x_0$ realizing $-v_0$ and leaves all other values unchanged, so $\sum G(k, \mathrm{false}) = \sum G(k, \mathrm{true}) + q$; since $3 \nmid q$, at least one choice is not divisible by~$3$.
-By Lemma~\ref{lem:T3}, $\tau_{B_q(b)}$ is a $q$-cycle (giving $q \mid S(B_q(b))$ and hence $\gcd(S(B_q(b)), 3q) = q$), so $B_q(b)$ and $B_3$ satisfy Proposition~\ref{prop:assembly}.
-\end{proof}
+where $z_L(i) = i/2$ for $i$ even and $z_L(i) = L - 1 - (i-1)/2$ for $i$ odd.
+Each mode visits $[s, s + L - 1]$ bijectively, with consecutive steps $\pm(L - 1 - i)$ (inward modes) or $\pm(i + 1)$ (outward modes) alternating in sign.
 
-\subsection{The Family $T_{5q}$ ($q \ge 7$)}\label{subsec:5q}
+Each of our six templates partitions $\{0, 1, \dots, 2h\}$ into two or three disjoint intervals, concatenates zig-zag traversals to obtain a sequence $V(0), \dots, V(2h)$, and rescales in $\Z_P$ by a unit $\beta^{-1} \in \{1, 2^{-1}, 2\}$ to set $Y(t) = \val(\beta^{-1} V(t))$.
+Specifically:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item $\mathcal{T}_1$ ($h \ge 2$, $\beta = 1$): arcs $[0, h]$ ($\mathrm{iL}$) and $[h+1, 2h]$ ($\mathrm{oL}$).
+\item $\mathcal{T}_2$ ($h \ge 3$ odd, $\beta = 2$): arcs $[0, 0]$ ($\mathrm{iL}$) and $[1, 2h]$ ($\mathrm{oR}$).
+\item $\mathcal{T}_4$ ($h \ge 3$ odd, $\beta = 2$): arcs $[0, h-1]$ ($\mathrm{iR}$) and $[h, 2h]$ ($\mathrm{oR}$).
+\item $\mathcal{T}_5$ ($h \ge 4$ even, $\beta = 2$): arcs $[0, 2]$ ($\mathrm{iL}$) and $[3, 2h]$ ($\mathrm{iR}$).
+\item $\mathcal{T}_6$ ($h \ge 6$ even, $\beta = 2$): arcs $[0, 1]$ ($\mathrm{iL}$), $[5, 2h]$ ($\mathrm{oR}$), and $[2, 4]$ ($\mathrm{iL}$).
+\item $\mathcal{T}_C$ ($h \ge 5$, $\beta = 2^{-1}$): arcs $[0, h-2]$ ($\mathrm{iR}$) and $[h-1, 2h]$ ($\mathrm{oR}$).
+\end{itemize}
 
-Let $q = 2k + 1 \ge 7$ be prime ($k \ge 3$, $5 \nmid q$), and $M = (5q - 1)/2 = 5k + 2$.
-The non-unit arc lengths are $\{5, 10, \dots, 5k\} \cup \{q, 2q\}$.
-
-\emph{Small block $B_5$ (size~$5$).} Identify $r \in \Z_5$ with $y \in \{0, 1, 2, 3, 4\}$ via $qy \equiv r \pmod 5$, and set
-\begin{equation}\label{eq:sArc}
-  s_{\mathrm{sm}}(0) = 3k + 4, \quad
-  s_{\mathrm{sm}}(1) = q, \quad
-  s_{\mathrm{sm}}(2) = q + 10, \quad
-  s_{\mathrm{sm}}(3) = 2q - 5, \quad
-  s_{\mathrm{sm}}(4) = 2q.
-\end{equation}
-For $k \ge 3$, all five values lie in $[q, 5k+2]$ (tight at $k = 3$: $q + 10 = 17 = 5k + 2$).
-Modulo~$5$, since $2(3k+4) = 3q + 5 \equiv 3q \pmod 5 \implies 3k + 4 \equiv 4q \pmod 5$, the values are $(4q, q, q, 2q, 2q) \pmod 5$, all coprime to~$5$; in the $y$-coordinate, $\tau_{B_5}$ adds $(4, 1, 1, 2, 2)_y$, which is the $5$-cycle $0 \to 4 \to 1 \to 2 \to 3 \to 0$.
-Checking pairwise equalities among $\{3k+4, 2k+11, 4k-3, 4k+2\}$ forces $k = 7$ ($q = 15$, ruled out by $5 \nmid q$) or $2k = 9$, so $s_{\mathrm{sm}}$ is injective.
-Its sum is $S(B_5) = 15(k + 1)$, and since $q = 2k+1 \ge 7$ is prime, $q \nmid 3$ and $\gcd(k+1, 2k+1) = 1$, giving $\gcd(S(B_5), 5q) = 5$.
-
-\emph{Large block $B_q^{(5)}(e)$ (size~$q$).} Identify $r \in \Z_q$ with $x \in \{0, \dots, 2k\}$ via $5x \equiv r \pmod q$.
-For $1 \le v \le k - 1$, let $\negArcFive(k, v) \in \{1, \dots, q - 1\}$ be the unique representative of $-5v \pmod q$ (explicitly $c_v q - 5v$ with $c_v \in \{1, 2, 3\}$ since $5v < 5k < 3q$ and $5 \nmid q$).
-For $e \in \{\mathrm{false}, \mathrm{true}\}$, define
-\begin{equation}\label{eq:G5}
-  G_5(k, e, x) = \begin{cases}
-    5(k - 2x) & \text{if } x \le k \text{ and } 2x < k, \\
-    k - 2 & \text{if } x = \lfloor (k+1)/2 \rfloor \text{ and } e = \mathrm{false}, \\
-    3k - 1 & \text{if } x = \lfloor (k+1)/2 \rfloor \text{ and } e = \mathrm{true}, \\
-    \negArcFive(k, 2x - (k+1)) & \text{if } \lfloor (k+1)/2 \rfloor < x \le k, \\
-    5(3k + 1 - 2x) & \text{if } k < x \le \lfloor 3k/2 \rfloor, \\
-    \negArcFive(k, 2x - 3k) & \text{if } \lfloor 3k/2 \rfloor < x < 2k, \\
-    q + 5 & \text{if } x = 2k.
-  \end{cases}
-\end{equation}
-
-\begin{proposition}\label{prop:5q}
-For every prime $q = 2k + 1 \ge 7$, $T_{5q}$ admits a cyclic Hamilton cycle decomposition.
-\end{proposition}
-
-\begin{proof}
-Since $k - 2 = 5k - 2q$ and $3k - 1 = 5k - q$, we have $G_5(k, e, x) + 5x \equiv 5\,T_3^{(k)}(x) \pmod q$ and $G_5(k, e, x) \in [1, 5k+2]$ for all $k \ge 3$ and $0 \le x \le 2k$.
-None of $\negArcFive(k, v) = c_v q - 5v \equiv c_v q$, $q + 5 \equiv q$, $k - 2$ (as $2(k-2) = q - 5$), $3k - 1$ (as $2(3k-1) = 3q - 5$), or $B_5$ is divisible by~$5$, so $\{5, 10, \dots, 5k\}$ is disjoint from all remaining values of $G_5$ and $B_5$.
-Among the non-multiples of~$5$ in $G_5$:
-the values $\negArcFive(k, v) \in [1, q-1]$ are distinct modulo~$q$ (as $5 \nmid q$);
-$q + 5 > q - 1$ and $3k - 1 \ge q + 1 > q - 1$;
-$k - 2 = \negArcFive(k, v)$ would give $5(k + v) \equiv 0 \pmod q$, impossible for $1 \le v \le k - 1$;
-and $3k - 1 = 2k + 6 \iff k = 7$ ($q = 15$, impossible).
-Hence $G_5(k, e, \cdot)$ is injective.
-
-For block disjointness, every entry of $B_5$ is at least~$q$, whereas every $\negArcFive(k, v)$ and $k - 2$ are strictly less than~$q$.
-Thus only $q + 5 = 2k + 6$ and $3k - 1$ can potentially meet $B_5 = \{3k+4, 2k+1, 2k+11, 4k-3, 4k+2\}$:
-\begin{center}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lccccc@{}}
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}clll@{}}
 \toprule
-Entry of $G_5$ & $= 3k + 4$ & $= 2k + 1$ & $= 2k + 11$ & $= 4k - 3$ & $= 4k + 2$ \\
+Template & Parity / Scale & Arc partition \& modes & Extra move multiset $E$ ($|E| = h+1$) \\
 \midrule
-$2k + 6$ & $k = 2$ & impossible & impossible & $2k = 9$ & $k = 2$ \\
-$3k - 1$ & impossible & $k = 2$ & $k = 12$ & $k = 2$ & $k = -3$ \\
+$\mathcal{T}_1$ & all $h \ge 2$, $\beta = 1$ & $[0, h]_{\mathrm{iL}},\ [h+1, 2h]_{\mathrm{oL}}$ & $\{-(h-1), \dots, -1\} \cup \{1, h\}$ \\
+$\mathcal{T}_2$ & odd $h \ge 3$, $\beta = 2$ & $[0, 0]_{\mathrm{iL}},\ [1, 2h]_{\mathrm{oR}}$ & $\{1, \dots, h\} \cup \{(h+1)/2\}$ \\
+$\mathcal{T}_4$ & odd $h \ge 3$, $\beta = 2$ & $[0, h-1]_{\mathrm{iR}},\ [h, 2h]_{\mathrm{oR}}$ & $-([1, h] \setminus \{(h+1)/2\}) \cup \{(h+1)/2, h\}$ \\
+$\mathcal{T}_5$ & even $h \ge 4$, $\beta = 2$ & $[0, 2]_{\mathrm{iL}},\ [3, 2h]_{\mathrm{iR}}$ & $([1, h] \setminus \{h-1\}) \cup \{h/2, -1\}$ \\
+$\mathcal{T}_6$ & even $h \ge 6$, $\beta = 2$ & $[0, 1]_{\mathrm{iL}},\ [5, 2h]_{\mathrm{oR}},\ [2, 4]_{\mathrm{iL}}$ & $([1, h] \setminus \{2, h-2\}) \cup \{h/2+1, h-1, -h\}$ \\
+$\mathcal{T}_C$ & all $h \ge 5$, $\beta = \tfrac{1}{2}$ & $[0, h-2]_{\mathrm{iR}},\ [h-1, 2h]_{\mathrm{oR}}$ & $-([1, h] \setminus \{3\}) \cup \{-1, -2\}$ \\
 \bottomrule
 \end{tabular}
-\end{center}
-Every integer solution satisfies $k \in \{2, 7, 12\}$ ($q \in \{5, 15, 25\}$), ruled out by $5 \nmid q$.
-Finally, $\sum G_5(k, \mathrm{true}) = \sum G_5(k, \mathrm{false}) + q$ (differing only at $x = \lfloor (k+1)/2 \rfloor$), so by $5 \nmid q$ one choice of $e$ achieves $\gcd(S(B_q^{(5)}(e)), 5q) = q$.
-Proposition~\ref{prop:assembly} finishes the proof.
-\end{proof}
+\caption{The six zig-zag walk templates on $\Z_{2h+1}$ and their exact extra move multisets (in every template, the $h$ designated moves are $\{1, 2, \dots, h\}$ once each).}
+\label{tab:templates}
+\end{table}
 
-% ============================================================================
-\section{Unified Elementary Proof for All Primes $7 \le p < q$}\label{sec:pq}
-% ============================================================================
-
-We now apply the zig-zag walk $T_3$ of Lemma~\ref{lem:T3} symmetrically to both factors $p$ and $q$, yielding a short, primitive-root-free construction for all primes $7 \le p < q$ and making Theorem~\ref{thm:semiprime} completely self-contained.
-
-Throughout this section, let $7 \le p < q$ be odd primes, written $p = 2m + 1$ and $q = 2k + 1$, so $3 \le m < k$, $p \nmid q$, and $q \nmid p$.
-The arc-length bound is
-\[
-  M = \frac{pq - 1}{2} = pk + m = mq + k,
-\]
-and the non-unit arc lengths are $\{p, 2p, \dots, kp\} \cup \{q, 2q, \dots, mq\}$.
-
-\subsection{The Large Block $B_q^{(p,q)}(e)$ (size $q$)}
-
-Identify $r \in \Z_q$ with its unique coordinate $x \in \{0, \dots, 2k\}$ satisfying $px \equiv r \pmod q$.
-For $1 \le v \le k - 1$, define
-\begin{equation}\label{eq:negArcL}
-  \negArcL(m, k, v) = q - \bigl((pv) \bmod q\bigr) \in \{1, \dots, q - 1\}.
-\end{equation}
-For $e \in \{\mathrm{false}, \mathrm{true}\}$ and $0 \le x \le 2k$, define
-\begin{equation}\label{eq:GL}
-  G_L(m, k, e, x) = \begin{cases}
-    p(k - 2x) & \text{if } x \le k \text{ and } 2x < k, \\
-    k - m & \text{if } x = \lfloor (k+1)/2 \rfloor \text{ and } e = \mathrm{false}, \\
-    3k - m + 1 & \text{if } x = \lfloor (k+1)/2 \rfloor \text{ and } e = \mathrm{true}, \\
-    \negArcL(m, k, 2x - (k+1)) & \text{if } \lfloor (k+1)/2 \rfloor < x \le k, \\
-    p(3k + 1 - 2x) & \text{if } k < x \le \lfloor 3k/2 \rfloor, \\
-    \negArcL(m, k, 2x - 3k) & \text{if } \lfloor 3k/2 \rfloor < x < 2k, \\
-    q + p & \text{if } x = 2k.
-  \end{cases}
-\end{equation}
-
-\begin{lemma}[Large-block properties]\label{lem:GL}
-For every $e \in \{\mathrm{false}, \mathrm{true}\}$:
-\begin{enumerate}[label=\textup{(\roman*)}]
-  \item $G_L(m, k, e, x) + px \equiv p\,T_3^{(k)}(x) \pmod q$ and $1 \le G_L(m, k, e, x) \le M$ for all $0 \le x \le 2k$.
-  \item Every non-positive-branch value of $G_L$ (i.e., outside $\{p, 2p, \dots, kp\}$) is divisible by neither $p$ nor $q$, and is strictly less than $2q$.
-  \item $G_L(m, k, e, \cdot)$ is injective on $\{0, \dots, 2k\}$ and covers $\{p, 2p, \dots, kp\}$.
-  \item $\sum_{x=0}^{2k} G_L(m, k, \mathrm{true}, x) = \sum_{x=0}^{2k} G_L(m, k, \mathrm{false}, x) + q$.
-\end{enumerate}
-\end{lemma}
+\begin{theorem}[Six-Template $M$-Block Theorem for Arbitrary Odd Moduli]\label{thm:mblock}
+Let $P = 2h + 1 \ge 11$ and $m = 2k + 1 \ge 3$ be odd integers with $\gcd(P, m) = 1$, and let $v \in [1, k]$ satisfy $\gcd(v, m) = 1$ and $P \nmid v$.
+Then there exists an $M$-block $B$ of $T_{Pm}$ on row $v$ satisfying properties~\textup{(i)--(iii)} of Lemma~\ref{lem:walk-to-block}.
+\end{theorem}
 
 \begin{proof}
-(i) Note that $(k - m) + mq = pk$ and $(3k - m + 1) + (m - 1)q = pk$, so both choices at $x = \lfloor (k+1)/2 \rfloor$ satisfy $G_L \equiv pk \pmod q$; also $\negArcL(m, k, v) \equiv -pv \pmod q$ and $q + p \equiv p \pmod q$.
-For bounds, $pj \le pk < M$, $\negArcL \le q - 1 < M$, $1 \le k - m < 3k - m + 1 < 2q < M$, and $q + p < 2q < M$ (since $3 \le m < k$).
+Set $W = \val(v m^{-1} \bmod P) \in [1, 2h]$.
+Each of the six templates in Table~\ref{tab:templates} defines a valid walk on $\Z_P$: bijectivity of $Y$ follows from bijectivity of each zig-zag arc and invertibility of $\beta$ in $\Z_P$, and direct evaluation of consecutive differences yields the designated moves $\{1, \dots, h\}$ together with the extra move multiset $E$ listed in Table~\ref{tab:templates}.
+It remains to select, for every $W \in [1, 2h]$, a template and an admissible orientation of $E$.
 
-(ii) Let $1 \le v \le k - 1$ and write $pv = c_0 q + (pv \bmod q)$ with $c_0 = \lfloor pv/q \rfloor$.
-Then
-\[
-  \negArcL(m, k, v) + pv = (c_0 + 1)q.
-\]
-Since $pv \le p(k - 1) = (2m + 1)(k - 1) < (m + 1)(2k + 1) = (m + 1)q$, we have $0 \le c_0 \le m$, so $1 \le c_0 + 1 \le m + 1 < 2m + 1 = p$.
-If $p \mid \negArcL(m, k, v)$, then $p \mid (c_0 + 1)q$, contradicting $p$ prime with $p \nmid q$ and $1 \le c_0 + 1 < p$.
-Next, $2(k - m) + p = q$ and $2(3k - m + 1) + p = 3q$, neither of which is divisible by $p$ (as $p \ge 7$ is prime and $p < q$), and $p \nmid (q + p)$.
-Finally, $\negArcL(m, k, v) \in [1, q - 1]$, $k - m \in [1, q - 1]$, $3k - m + 1 = (k - m) + q \in (q, 2q)$, and $q + p \in (q, 2q)$, so none is divisible by $q$ and all are $< 2q$.
-
-(iii) By~(ii), the multiples $\{p, 2p, \dots, kp\}$ are disjoint from all other entries of $G_L$.
-Among the non-multiples of~$p$:
-the $\negArcL(m, k, v) \in [1, q - 1]$ are pairwise distinct modulo~$q$ (as $q \nmid p$);
-$q + p$ and $3k - m + 1$ lie in $(q, 2q)$ and hence cannot equal any $\negArcL \in [1, q - 1]$;
-if $k - m = \negArcL(m, k, v)$, reducing modulo~$q$ gives $pk \equiv -pv \pmod q \implies q \mid (k + v)$, impossible for $1 \le v \le k - 1$;
-and $3k - m + 1 = q + p \iff k - m = p \iff q = 3p$, impossible since $q$ is prime.
-Hence $G_L(m, k, e, \cdot)$ is injective.
-
-(iv) The two maps differ only at $x = \lfloor (k+1)/2 \rfloor$, where $(3k - m + 1) - (k - m) = 2k + 1 = q$.
-\end{proof}
-
-\subsection{The Small Block $B_p^{(p,q)}(f)$ (size $p$)}
-
-Identify $r \in \Z_p$ with its unique coordinate $y \in \{0, \dots, 2m\}$ satisfying $qy \equiv r \pmod p$.
-For $1 \le v \le m - 1$, define
-\begin{equation}\label{eq:negArcS}
-  \negArcS(m, k, v) = 2q + \Bigl(p - \bigl((v + 2)q \bmod p\bigr)\Bigr), \qquad
-  \rJump(m, k) = \bigl((m - 2)q\bigr) \bmod p.
-\end{equation}
-Since $m \ge 3$ and $p$ is prime with $p \nmid q$, we have $1 \le m - 2 < p$ and $3 \le v + 2 \le m + 1 < p$, so both $((v+2)q) \bmod p$ and $\rJump(m, k)$ lie in $\{1, \dots, p - 1\}$.
-For $f \in \{\mathrm{false}, \mathrm{true}\}$ and $0 \le y \le 2m$, define
-\begin{equation}\label{eq:GS}
-  G_S(m, k, f, y) = \begin{cases}
-    q(m - 2y) & \text{if } y \le m \text{ and } 2y < m, \\
-    2q + \rJump(m, k) & \text{if } y = \lfloor (m+1)/2 \rfloor \text{ and } f = \mathrm{false}, \\
-    2q + \rJump(m, k) - p & \text{if } y = \lfloor (m+1)/2 \rfloor \text{ and } f = \mathrm{true}, \\
-    \negArcS(m, k, 2y - (m+1)) & \text{if } \lfloor (m+1)/2 \rfloor < y \le m, \\
-    q(3m + 1 - 2y) & \text{if } m < y \le \lfloor 3m/2 \rfloor, \\
-    \negArcS(m, k, 2y - 3m) & \text{if } \lfloor 3m/2 \rfloor < y < 2m, \\
-    2q + \bigl(p - (q \bmod p)\bigr) & \text{if } y = 2m.
-  \end{cases}
-\end{equation}
-
-\begin{lemma}[Small-block properties]\label{lem:GS}
-For every $f \in \{\mathrm{false}, \mathrm{true}\}$:
-\begin{enumerate}[label=\textup{(\roman*)}]
-  \item $G_S(m, k, f, y) + qy \equiv q\,T_3^{(m)}(y) \pmod p$ and $1 \le G_S(m, k, f, y) \le M$ for all $0 \le y \le 2m$.
-  \item No value of $G_S(m, k, f, y)$ is divisible by~$p$, and no non-positive-branch value of $G_S$ is divisible by~$q$.
-  \item $G_S(m, k, f, \cdot)$ is injective on $\{0, \dots, 2m\}$ and covers $\{q, 2q, \dots, mq\}$.
-  \item $\sum_{y=0}^{2m} G_S(m, k, \mathrm{false}, y) = \sum_{y=0}^{2m} G_S(m, k, \mathrm{true}, y) + p$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(i) Modulo~$p$: $\negArcS(m, k, v) \equiv 2q - (v+2)q = -vq \pmod p$; at $y = \lfloor (m+1)/2 \rfloor$, both $2q + \rJump(m, k)$ and $2q + \rJump(m, k) - p$ are congruent to $2q + (m - 2)q = mq \pmod p$; and at $y = 2m$, $2q + (p - (q \bmod p)) \equiv q \pmod p$, while $q(2m) + q = qp \equiv 0 = q\,T_3^{(m)}(2m) \pmod p$.
-For bounds, since $m \ge 3$ and $p < q$, all values of the form $2q + r$ ($1 \le r \le p - 1$) lie in $(2q, 2q + p) \subset (2q, 3q) \subseteq (2q, mq] \subset [1, M]$, and $2q + \rJump(m, k) - p \in (q, 2q) \subset [1, M]$.
-
-(ii) If $p \mid G_S(m, k, f, y)$, then (i) gives $qy \equiv q\,T_3^{(m)}(y) \pmod p \implies T_3^{(m)}(y) = y$ (since $p \nmid q$ and $0 \le y, T_3^{(m)}(y) \le 2m < p$), contradicting that $T_3^{(m)}$ has no fixed points.
-Every non-positive-branch value lies strictly in $(q, 2q)$ or $(2q, 3q)$ and hence is not divisible by~$q$.
-
-(iii) By~(ii), the multiples $\{q, 2q, \dots, mq\}$ are disjoint from all non-positive-branch entries of $G_S$.
-By~(i), any two non-positive-branch entries with equal values satisfy $T_3^{(m)}(y) - y \equiv T_3^{(m)}(z) - z \pmod p$.
-However, on the non-positive branches, $T_3^{(m)}(y) - y \bmod p$ takes the values:
-\[
-  1 \text{ (at } y = 2m\text{)}, \qquad
-  m \text{ (at } y = \lfloor (m+1)/2 \rfloor\text{)}, \qquad
-  p - v \in \{m + 2, \dots, 2m\} \text{ (for } 1 \le v \le m - 1\text{)}.
-\]
-Since $m \ge 3$, we have $1 < m < m + 2 \le p - v \le 2m < p$, so all $m + 1$ non-positive-branch residues are pairwise distinct modulo~$p$! Thus $G_S(m, k, f, \cdot)$ is injective.
-
-(iv) The two maps differ only at $y = \lfloor (m+1)/2 \rfloor$, by exactly~$p$.
-\end{proof}
-
-\subsection{Block Disjointness and Proof of Theorems~\ref{thm:semiprime} and~\ref{thm:min33}}
-
-\begin{lemma}[Disjointness of $G_L$ and $G_S$]\label{lem:disjoint-pq}
-For all $e, f \in \{\mathrm{false}, \mathrm{true}\}$, $0 \le x \le 2k$, and $0 \le y \le 2m$,
-\[
-  G_L(m, k, e, x) \neq G_S(m, k, f, y).
-\]
-\end{lemma}
-
-\begin{proof}
-Suppose $G_L(m, k, e, x) = G_S(m, k, f, y)$.
-By Lemma~\ref{lem:GS}(ii), $p \nmid G_S$, so $G_L$ cannot lie on a positive branch; by Lemma~\ref{lem:GL}(ii), it follows that $q \nmid G_L$ and $G_L < 2q$.
-Hence $G_S$ cannot lie on a positive branch (all divisible by~$q$), nor in $(2q, 3q)$.
-The \emph{only} remaining value of $G_S$ is $f = \mathrm{true}$, $y = \lfloor (m+1)/2 \rfloor$:
-\[
-  G_S(m, k, \mathrm{true}, \lfloor (m+1)/2 \rfloor) = 2q + \rJump(m, k) - p \in (q, 2q),
-\]
-which satisfies $G_S \equiv mq \pmod p$.
-Meanwhile, the only values of $G_L$ in $(q, 2q)$ are $q + p$ and (when $e = \mathrm{true}$) $3k - m + 1$:
-\begin{itemize}
-  \item If $2q + \rJump(m, k) - p = q + p$, reducing modulo~$p$ yields $mq \equiv q \pmod p$, whence $m \equiv 1 \pmod p$ (as $p \nmid q$), contradicting $3 \le m < p$.
-  \item If $2q + \rJump(m, k) - p = 3k - m + 1$, multiplying both sides by~$2$ modulo~$p$ gives
-  \[
-    -q \equiv (p - 1)q = 2mq \equiv 2(3k - m + 1) = 3q - p \equiv 3q \pmod p,
-  \]
-  so $4q \equiv 0 \pmod p$, forcing $p \mid 4q$. This is impossible since $p \ge 7$ is prime and $p < q$. \qedhere
+Notice that a move $\mu \in [-h, h] \setminus \{0\}$ is forward-realizable if and only if $\mu \notin [W - h,\, W - 1]$ (when $1 \le W \le h$) or $\mu \in [W - 2h - 1,\, W - h - 1]$ (when $h + 1 \le W \le 2h$), and backward-realizable if and only if $\mu \in [1 - W,\, h - W]$ (when $1 \le W \le h$) or $\mu \notin [h + 1 - W,\, 2h + 1 - W]$ (when $h + 1 \le W \le 2h$).
+Matching these realizability windows against the extra multisets $E$ of Table~\ref{tab:templates} yields the following complete partition of $W \in [1, 2h]$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Case 1: $h \ge 6$ even.}
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+  \item $W = 1$: template $\mathcal{T}_6$ (backward-leaning orientation, $F = h/2$, splitting the duplicate move $h - 1$---and, for $h \ge 8$, the second duplicate move $h/2 + 1$, which also lies in the overlap $[1, h-1]$ of the forward and backward windows---with one forward and one backward lift each).
+  \item $2 \le W \le h/2$: template $\mathcal{T}_5$ (backward-leaning, $F = h/2$, splitting the duplicate move $h/2$ across both orientations).
+  \item $h/2 + 1 \le W \le h - 1$: template $\mathcal{T}_1$ (all extras are distinct; backward-leaning with $F = h/2$).
+  \item $W \in \{h, h + 1\}$: template $\mathcal{T}_C$ (splitting the duplicate moves $-1, -2$ across both orientations, with $F = h/2$ or $h/2 + 1$).
+  \item $h + 2 \le W \le 3h/2 + 1$: template $\mathcal{T}_1$ (forward-leaning, $F = h/2 + 1$).
+  \item $3h/2 + 2 \le W \le 2h$: template $\mathcal{T}_5$ (forward-leaning, $F = h/2 + 1$).
+  \end{enumerate}
+\item \emph{Case 2: $h \ge 5$ odd.}
+  \begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+  \item $1 \le W \le (h - 1)/2$: template $\mathcal{T}_2$ (backward-leaning, $F = (h-1)/2$, splitting the duplicate $(h+1)/2$).
+  \item $W = (h + 1)/2$: template $\mathcal{T}_4$ (backward-leaning, $F = (h-1)/2$, all extras distinct).
+  \item $(h + 3)/2 \le W \le h - 1$: template $\mathcal{T}_1$ (backward-leaning, $F = (h-1)/2$).
+  \item $W \in \{h, h + 1\}$: template $\mathcal{T}_C$ (splitting $-1, -2$, with $F = (h-1)/2$ or $(h+3)/2$).
+  \item $h + 2 \le W \le (3h + 1)/2$: template $\mathcal{T}_1$ (forward-leaning, $F = (h+3)/2$).
+  \item $W = (3h + 3)/2$: template $\mathcal{T}_4$ (forward-leaning, $F = (h+3)/2$).
+  \item $(3h + 5)/2 \le W \le 2h$: template $\mathcal{T}_2$ (forward-leaning, $F = (h+3)/2$).
+  \end{enumerate}
 \end{itemize}
+In every subcase, every move forced out of one orientation lies strictly inside the realizable window of the opposite orientation, every duplicate move lies in the overlap of both windows (so it receives both orientations), and the forward extra count $F$ satisfies $2F - (h+1) \in \{\pm 1, \pm 2\}$.
+Applying Lemma~\ref{lem:walk-to-block} produces the desired $M$-block.
 \end{proof}
 
-\begin{proposition}\label{prop:pq}
-For all primes $7 \le p < q$, $T_{pq}$ admits a cyclic Hamilton cycle decomposition.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small]
+  % Left panel: Z_11 cyclic ring with forward/backward windows (W=4) and T1 walk
+  \begin{scope}[xshift=-4.55cm]
+    \def\R{1.82}
+    \node[font=\bfseries\small, align=center] at (0, 2.75) {(a) Realizability windows on $\Z_{11}$\\($h=5$, $W=4$)};
+    % Draw circle guide
+    \draw[gray!35, thick] (0,0) circle (\R);
+    % Forward arc for W=4: w..w+h = 4..9 (indices 4,5,6,7,8,9)
+    \draw[blue!70!black, line width=2.4pt, opacity=0.45]
+      ({90 - 4*360/11}:\R+0.24) arc ({90 - 4*360/11}:{90 - 9*360/11}:\R+0.24);
+    \node[blue!70!black, font=\scriptsize, align=center] (fwdlbl) at (-0.65, -2.50)
+      {Fwd window $[w, w{+}h]$};
+    \draw[blue!70!black, thin, ->] (fwdlbl.north) -- ({90 - 6.5*360/11}:\R+0.26);
+    % Backward arc for W=4: -w+1..-w+h = 8,9,10,0,1 (overlapping Fwd on {8,9})
+    \draw[red!70!black, line width=2.4pt, opacity=0.45]
+      ({90 - 8*360/11}:\R-0.23) arc ({90 - 8*360/11}:{90 - 12*360/11}:\R-0.23);
+    \node[red!70!black, font=\scriptsize, align=center] (bwdlbl) at (-2.30, 1.85)
+      {Bwd window\\$[-w{+}1,-w{+}h]$};
+    \draw[red!70!black, thin, ->] (bwdlbl.south east) -- ({90 - 9.8*360/11}:\R-0.25);
+    % Nodes 0..10
+    \foreach \r in {0,...,10} {
+      \pgfmathsetmacro\ang{90 - \r*360/11}
+      \ifnum\r=0
+        \node[circle, draw=black, fill=gray!25, inner sep=1.3pt, font=\scriptsize\bfseries]
+          (v\r) at (\ang:\R) {\r};
+      \else
+        \node[circle, draw=black, fill=white, inner sep=1.3pt, font=\scriptsize]
+          (v\r) at (\ang:\R) {\r};
+      \fi
+    }
+    % Draw T1 walk for h=5: 0->5->1->4->2->3->8->7->9->6->10->0
+    \foreach \u/\v in {0/5, 1/4, 2/3, 7/9, 6/10} {
+      \draw[teal!70!black, thick, ->, shorten >=1pt, shorten <=1pt] (v\u) -- (v\v);
+    }
+    \foreach \u/\v in {5/1, 4/2, 3/8, 8/7, 9/6, 10/0} {
+      \draw[orange!85!black, thick, dashed, ->, shorten >=1pt, shorten <=1pt] (v\u) -- (v\v);
+    }
+    % Mini legend well below Fwd window label
+    \draw[teal!70!black, thick, ->] (-2.55,-3.08) -- (-1.95,-3.08);
+    \node[right, font=\scriptsize] at (-1.90,-3.08) {designated ($c m$)};
+    \draw[orange!85!black, thick, dashed, ->] (0.65,-3.08) -- (1.25,-3.08);
+    \node[right, font=\scriptsize] at (1.30,-3.08) {extras (row $v$)};
+  \end{scope}
+
+  % Right panel: Six-template dispatch partition of W in [1, 2h]
+  \begin{scope}[xshift=3.65cm, yshift=-0.1cm]
+    \node[font=\bfseries\small, align=center] at (0, 2.85) {(b) Six-template dispatch for\\$W = \val(v m^{-1}) \in [1, 2h]$};
+
+    % Odd h >= 5 bar
+    \node[anchor=west, font=\scriptsize\bfseries] at (-3.4, 1.95) {Odd $h \ge 5$:};
+    \def\yA{1.25}
+    \def\hB{0.52}
+    \draw[fill=blue!15, draw=blue!60!black] (-3.4,\yA) rectangle (-1.95,\yA+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_2$};
+    \draw[fill=purple!18, draw=purple!60!black] (-1.95,\yA) rectangle (-1.45,\yA+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_4$};
+    \draw[fill=teal!15, draw=teal!60!black] (-1.45,\yA) rectangle (-0.45,\yA+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_1$};
+    \draw[fill=orange!20, draw=orange!70!black] (-0.45,\yA) rectangle (0.45,\yA+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_C$};
+    \draw[fill=teal!15, draw=teal!60!black] (0.45,\yA) rectangle (1.45,\yA+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_1$};
+    \draw[fill=purple!18, draw=purple!60!black] (1.45,\yA) rectangle (1.95,\yA+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_4$};
+    \draw[fill=blue!15, draw=blue!60!black] (1.95,\yA) rectangle (3.4,\yA+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_2$};
+    \foreach \x/\lbl in {-3.4/{$1$}, -1.70/{$\frac{h+1}{2}$}, -0.45/{$h$}, 0.45/{$h{+}1$}, 1.70/{$\frac{3h+3}{2}$}, 3.4/{$2h$}} {
+      \node[below, font=\tiny] at (\x, \yA) {\lbl};
+    }
+
+    % Even h >= 6 bar
+    \node[anchor=west, font=\scriptsize\bfseries] at (-3.4, 0.20) {Even $h \ge 6$:};
+    \def\yB{-0.50}
+    \draw[fill=red!16, draw=red!60!black] (-3.4,\yB) rectangle (-2.75,\yB+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_6$};
+    \draw[fill=cyan!16, draw=cyan!60!black] (-2.75,\yB) rectangle (-1.55,\yB+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_5$};
+    \draw[fill=teal!15, draw=teal!60!black] (-1.55,\yB) rectangle (-0.45,\yB+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_1$};
+    \draw[fill=orange!20, draw=orange!70!black] (-0.45,\yB) rectangle (0.45,\yB+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_C$};
+    \draw[fill=teal!15, draw=teal!60!black] (0.45,\yB) rectangle (1.55,\yB+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_1$};
+    \draw[fill=cyan!16, draw=cyan!60!black] (1.55,\yB) rectangle (3.4,\yB+\hB) node[midway, font=\scriptsize] {$\mathcal{T}_5$};
+    \foreach \x/\lbl in {-3.4/{$1$}, -2.75/{$2$}, -1.55/{$\frac{h}{2}$}, -0.45/{$h$}, 0.45/{$h{+}1$}, 1.55/{$\frac{3h}{2}{+}1$}, 3.4/{$2h$}} {
+      \node[below, font=\tiny] at (\x, \yB) {\lbl};
+    }
+
+    % Balance summary box flush with the [-3.4, 3.4] bars (width 6.8cm)
+    \node[rounded corners=3pt, fill=gray!7, draw=gray!50, font=\scriptsize,
+          minimum width=6.8cm, align=left, inner sep=4.5pt] at (0, -1.92) {%
+      Left ($W \le h$): backward-leaning ($|S_f| = \lfloor h/2\rfloor$);\\
+      Right ($W \ge h{+}1$): forward-leaning ($|S_f| = \lceil h/2\rceil{+}1$).\\
+      $2|S_f|{-}(h{+}1) \in \{\pm 1, \pm 2\} \implies \gcd(\Sigma_M, Pm) = P$.};
+  \end{scope}
+\end{tikzpicture}
+\caption{The six-template $M$-block construction on $\Z_P$ ($P = 2h + 1 \ge 11$).
+(a)~The zig-zag walk $\mathcal{T}_1$ on $\Z_{11}$ ($h = 5$, $W = 4$, matching Case~2(c) of Theorem~\ref{thm:mblock}) with designated positive steps (solid) realized as multiples $cm$ and extra steps (dashed) oriented into the forward/backward realizability windows of row $v$ (overlapping at $\{8, 9\}$).
+(b)~Complete dispatch of the six templates across $W = \val(v m^{-1}) \in [1, 2h]$ for odd $h \ge 5$ and even $h \ge 6$.}
+\label{fig:mblock}
+\end{figure}
+
+For the three small odd moduli $P \in \{5, 7, 9\}$ below the threshold $11$, the same block assembly applies whenever $w = v m^{-1} \bmod P$ lies in a prescribed admissible residue set $\mathcal{A}_P$.
+
+\begin{proposition}[Small-modulus $M$-blocks]\label{prop:mblock-small}
+Let $m \ge 3$ be odd, $P \in \{5, 7, 9\}$ with $\gcd(P, m) = 1$, and $v \in [1, (m-1)/2]$ with $\gcd(v, m) = 1$.
+Define the admissible residue sets
+\[
+  \mathcal{A}_5 = \{4\} \subseteq \Z_5, \qquad
+  \mathcal{A}_7 = \{1, 2, 5\} \subseteq \Z_7, \qquad
+  \mathcal{A}_9 = \{4, 7, 8\} \subseteq \Z_9.
+\]
+If $v m^{-1} \bmod P \in \mathcal{A}_P$, then $T_{Pm}$ admits an $M$-block on row $v$ with lift counts $(|S_f|, |S_b|) = (2, 1)$ for $P = 5$, $(3, 1)$ for $P = 7$, and $(3, 2)$ for $P = 9$.
 \end{proposition}
 
 \begin{proof}
-By Lemma~\ref{lem:GL}(iv) and $p \nmid q$, there exists $e \in \{\mathrm{false}, \mathrm{true}\}$ such that $p \nmid \sum_{x=0}^{2k} G_L(m, k, e, x)$. By Lemma~\ref{lem:T3} and Lemma~\ref{lem:GL}(i)--(iii), $B_q^{(p,q)}(e)$ is a good block of size~$q$ covering $\{p, 2p, \dots, kp\}$.
-Symmetrically, by Lemma~\ref{lem:GS}(iv) and $q \nmid p$, there exists $f \in \{\mathrm{false}, \mathrm{true}\}$ such that $q \nmid \sum_{y=0}^{2m} G_S(m, k, f, y)$, so $B_p^{(p,q)}(f)$ is a good block of size~$p$ covering $\{q, 2q, \dots, mq\}$.
-By Lemma~\ref{lem:disjoint-pq}, the two blocks are disjoint, so Proposition~\ref{prop:assembly} yields a cyclic Hamilton cycle decomposition of $T_{pq}$.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:semiprime}]
-Necessity holds by Theorem~\ref{thm:nonexist} (since $p = q$ gives $pq = p^2$).
-For sufficiency, assuming $p \neq q$ and $pq \notin \{15, 21\}$, we may assume by symmetry that $3 \le p < q$.
-If $p = 3$, then $q \ge 11$ and Proposition~\ref{prop:3q} applies;
-if $p = 5$, then $q \ge 7$ and Proposition~\ref{prop:5q} applies;
-if $p \ge 7$, then Proposition~\ref{prop:pq} applies.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:min33}]
-The odd composite integers $n$ with $3 \le n < 33$ are precisely $9 = 3^2$, $15$, $21$, $25 = 5^2$, and $27 = 3^3$, all excluded by Theorem~\ref{thm:nonexist}.
-Conversely, $33 = 3 \cdot 11$ admits a cyclic Hamilton cycle decomposition by Theorem~\ref{thm:semiprime}.
+All cases except $(P, W) \in \{(7, 2), (9, 4)\}$ are immediate instances of the templates in Table~\ref{tab:templates}: $(5, 4)$, $(7, 5)$, and $(9, 7)$ use $\mathcal{T}_1$; $(7, 1)$ uses $\mathcal{T}_2$; and $(9, 8)$ uses $\mathcal{T}_5$.
+For $(7, 2)$ we use the explicit walk $Y = (0, 4, 6, 2, 3, 5, 1)$ on $\Z_7$ with moves $(-3, 2, 3, 1, 2, 3, -1)$, designated times $\{1, 2, 3\}$ (moves $2, 3, 1$), forward extras at $\{0, 4, 5\}$ (moves $-3, 2, 3$), and backward extra at $6$ (move $-1$).
+For $(9, 4)$ we use $Y = (0, 2, 3, 1, 5, 8, 7, 6, 4)$ on $\Z_9$ with moves $(2, 1, -2, 4, 3, -1, -1, -2, -4)$, designated times $\{0, 1, 3, 4\}$ (moves $2, 1, 4, 3$), forward extras at $\{2, 5, 8\}$ (moves $-2, -1, -4$), and backward extras at $\{6, 7\}$ (moves $-1, -2$).
+In both cases all conditions of Definition~\ref{def:walk} hold by direct check, and Lemma~\ref{lem:walk-to-block} yields the block.
 \end{proof}
 
 % ============================================================================
-\section{Machine-Checked Lean 4 Formalization}\label{sec:lean}
+\section{The Single-Step Prime-Power Introduction Engine}\label{sec:intro-engine}
 % ============================================================================
 
-All results in this paper (Theorems~\ref{thm:semiprime}--\ref{thm:min33}, Lemma~\ref{lem:block-orbit}, Proposition~\ref{prop:assembly}, and Propositions~\ref{prop:3q}, \ref{prop:5q}, \ref{prop:pq}) have been formally verified end-to-end in Lean~4 (\texttt{v4.36.0}) atop Mathlib4 (\texttt{v4.36.0}) in the public repository
-\begin{center}
-  \url{https://github.com/HABAI182/lean4-combinatorics}\\[2pt]
-  Zenodo archive (\texttt{v1.0.0}): \href{https://doi.org/10.5281/zenodo.25159877}{\texttt{doi:10.5281/zenodo.25159877}} \quad (concept DOI: \href{https://doi.org/10.5281/zenodo.25159876}{\texttt{10.5281/zenodo.25159876}})
-\end{center}
+We now construct the central inductive engine of the paper: introducing an entire odd prime power $P = p^e$ in a single step on top of a (possibly hole-bearing) decomposition of $T_m$ ($p \nmid m$).
+Throughout this section, let $m = 2k + 1 \ge 5$ be odd, let $p$ be an odd prime with $p \nmid m$, let $e \ge 1$, and put $P = p^e$, $N = p^{e-1}$, $h = (P-1)/2$, and $g = (N+1)/2$.
 
-Table~\ref{tab:lean-map} summarizes the seven-module architecture (3,044 lines total in namespace \texttt{AutoMath.OpenDiscovery}) and the exact correspondence with the theorems of this paper.
+\subsection{The Inductive Invariant}
 
-\begin{table}[ht]
+\begin{definition}[Inductive invariant and prime-power spare-safety]\label{def:inv}
+An \emph{inductive invariant} $\mathcal{I}(m)$ for an odd integer $m = 2k + 1 \ge 5$ consists of a complete block decomposition $\mathcal{D}(m)$, an \emph{anchor row} $u \in [1, k]$, and one or two \emph{spare rows} $v \in [1, k]$ and (optionally) $v' \in [1, k]$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $u$, $u_2 := \fold_m(2u)$, and $v$ (and $v'$ if present) are pairwise distinct free rows of $\mathcal{D}(m)$;
+\item (\emph{prime-power spare-safety}) for every prime power $q^a \ge 11$ with $q \nmid m$, at least one of $v$ or $v'$ is not divisible by $q^a$.
+\end{enumerate}
+\end{definition}
+
+Note two effortless ways to guarantee prime-power spare-safety:
+(a)~a single free spare $v \in [1, 10]$ is automatically safe for all $q^a \ge 11$;
+(b)~two free spares $v, v'$ satisfying $v' = v + \delta m_0$ for some $1 \le \delta \le 10$ and $m_0 \mid m$ are automatically safe, because $q^a \mid v$ and $q^a \mid v'$ would force $q^a \mid \delta m_0$, whence $q^a \mid \delta \le 10$ (since $q \nmid m$), contradicting $q^a \ge 11$.
+
+\subsection{Uniform Copies of Old Blocks}
+
+Given a good $d$-block $B$ of $T_m$ with step function $s : \Z_d \to [1, k]$ and reduced sum $\kappa_B = \Sigma(B)/d$, define for each $c \in [0, h]$ its \emph{forward copy} $B^{+c}$ and for each $c \in [1, h]$ its \emph{backward copy} $B^{-c}$ as $d$-blocks of $T_{Pm}$ with step functions
+\[
+  s^{+c}(r) \;=\; s(r) + cm, \qquad
+  s^{-c}(r) \;=\; cm - s(\tau^{-1}(r)) \qquad (r \in \Z_d).
+\]
+
+\begin{lemma}[Uniform copy goodness]\label{lem:copies}
+For every good $d$-block $B$ of $T_m$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $B^{+c}$ ($0 \le c \le h$) is a good $d$-block of $T_{Pm}$ if and only if $p \nmid \kappa_B + cm$, and its arc lengths are the forward $c$-lifts of $\operatorname{Im}(B)$.
+\item $B^{-c}$ ($1 \le c \le h$) is a good $d$-block of $T_{Pm}$ if and only if $p \nmid cm - \kappa_B$, and its arc lengths are the backward $c$-lifts of $\operatorname{Im}(B)$.
+\item Exactly $N$ copy indices of $B$ (split $(N \pm 1)/2$ across forward and backward orientations) fail goodness; these are the \emph{bad copy indices} of $B$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $m \equiv 0 \pmod{d}$, the projected transition of $B^{+c}$ coincides with $\tau_B$, while that of $B^{-c}$ is $\tau_B^{-1}$ (also a single $d$-cycle on $\Z_d$).
+Their step sums are $\Sigma(B^{+c}) = d(\kappa_B + cm)$ and $\Sigma(B^{-c}) = d(cm - \kappa_B)$ (note $\kappa_B < m$ since every step is $\le k < m$, so $cm - \kappa_B > 0$ for $c \ge 1$).
+Because $\gcd(\kappa_B, m/d) = 1$ and $m/d \mid cm$, both $\kappa_B + cm$ and $cm - \kappa_B$ are coprime to $m/d$.
+Hence $\gcd(d t, p^e m) = d \iff \gcd(t, p^e (m/d)) = 1 \iff p \nmid t$, establishing~(i) and~(ii).
+Part~(iii) follows identically to Lemma~\ref{lem:counting}(i) applied to the residue $\kappa_B \bmod p$.
+\end{proof}
+
+\subsection{Conjugated \texorpdfstring{$\mathcal{W}_3$}{W\_3} Walks and Paired Absorption}
+
+To absorb the $N$ bad copy lifts of every old block and the $N$ $p$-divisible lifts of every unused row, we introduce $g = (N+1)/2$ blocks of size $m$ ($G$-blocks) whose underlying walks on $\Z_m$ are conjugates of a single base closed walk $\mathcal{W}_3$ on $\{0, 1, \dots, 2k\}$ ($m = 2k+1 \ge 5$).
+Explicitly, $\mathcal{W}_3(x) \equiv x + \mu_k(x) \pmod{m}$ where the signed move $\mu_k : [0, 2k] \to [-(k-1), k] \setminus \{0\}$ is given by
+\[
+  \mu_k(x) \;=\;
+  \begin{cases}
+    k - 2x & \text{if } 0 \le x < \lfloor (k+1)/2 \rfloor,\\
+    k & \text{if } x = \lfloor (k+1)/2 \rfloor,\\
+    k + 1 - 2x & \text{if } \lfloor (k+1)/2 \rfloor < x \le k,\\
+    3k + 1 - 2x & \text{if } k < x \le \lfloor 3k/2 \rfloor,\\
+    3k - 2x & \text{if } \lfloor 3k/2 \rfloor < x < 2k,\\
+    1 & \text{if } x = 2k.
+  \end{cases}
+\]
+Direct inspection shows that $\mathcal{W}_3$ is a single $m$-cycle on $\Z_m$ whose multiset of $m = 2k + 1$ signed moves consists of
+\[
+  \{+1, \dots, +k\} \;\cup\; \{-1, \dots, -(k-1)\} \;\cup\; \{+k,\; +1\},
+\]
+with the two duplicate moves located at the \emph{extra positions} $x = \lfloor (k+1)/2 \rfloor$ (move $+k$) and $x = 2k$ (move $+1$).
+
+Given a free anchor row $u \in [1, k]$ ($\gcd(u, m) = 1$), put $u_2 = \fold_m(2u) \in [1, k]$.
+Since $m \ge 5$ is odd and $\gcd(u, m) = 1$, we have $u_2 \neq u$ and $\gcd(u_2, m) = 1$.
+For either scaling $\lambda \in \{2u,\, m - 2u\}$ (both coprime to $m$), the conjugated walk $\mathcal{W}_3^{(\lambda)}(z) = \lambda \cdot \mathcal{W}_3(\lambda^{-1} z)$ is again a single $m$-cycle on $\Z_m$ with moves $\lambda \mu_k(x) \pmod{m}$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item Since $\lambda \cdot k \equiv -\lambda \cdot 2^{-1} \equiv \mp u \pmod{m}$, the \emph{two} moves $+k$ (at $x = 0$ and $x = \lfloor (k+1)/2 \rfloor$) both map to row $u$ with the \emph{same} orientation (backward if $\lambda = 2u$, forward if $\lambda = m - 2u$);
+\item Since $\lambda \cdot 1 \equiv \pm 2u \pmod{m}$, the \emph{two} moves $+1$ (at $x = 2k$ and one regular position) both map to row $u_2$ with the same orientation, while the move $-1$ maps to row $u_2$ with the opposite orientation;
+\item Every other row $y \in [1, k] \setminus \{u, u_2\}$ occurs \emph{exactly twice}: once with forward orientation and once with backward orientation, from the conjugate pair $\pm \lambda \mu \equiv \pm y \pmod{m}$.
+\end{itemize}
+
+When we lift each move $\lambda \mu_k(x)$ of $\mathcal{W}_3^{(\lambda)}$ to an arc length $L(x) \in \mathcal{L}_P(m; y_x)$ matching its row $y_x = \fold_m(\lambda \mu_k(x))$ and orientation $o_x \in \{\mathrm{fwd}, \mathrm{bwd}\}$ using a parameter index $c(x)$, the resulting map $z \mapsto L(\val(\lambda^{-1} z))$ defines an $m$-block $G$ of $T_{Pm}$.
+Because every forward lift $y_x + c(x) m$ and backward lift $c(x) m - y_x$ reduces modulo $m$ to $\lambda \mu_k(x)$, the projected transition on $\Z_m$ is the single $m$-cycle $\mathcal{W}_3^{(\lambda)}$, and the step sum satisfies the linearity identity
+\begin{equation}\label{eq:G-linear}
+  \frac{\Sigma(G)}{m} \;=\; C(\lambda) \;+\; \sum_{x=0}^{2k} c(x),
+\end{equation}
+where $C(\lambda) \in \Z$ depends only on $\lambda$ (not on the lift indices $c(x)$).
+Thus $G$ is a good $m$-block of $T_{Pm}$ if and only if its $m$ lifted arc lengths are pairwise distinct and $p \nmid \Sigma(G)/m$.
+
+\begin{theorem}[Single-Step Prime-Power Introduction Engine]\label{thm:intro-engine}
+Let $m = 2k + 1 \ge 5$ be odd, let $p$ be an odd prime with $p \nmid m$, let $e \ge 1$ be such that $P = p^e \notin \{3, 5, 7, 9\}$ (so $P \ge 11$), and set $N = p^{e-1}$, $h = (P-1)/2$, $g = (N+1)/2$.
+Let $\mathcal{D} = \mathcal{D}(m; \mathcal{H})$ be a decomposition of $T_m$ with holes $\mathcal{H}$, and suppose:
+\begin{enumerate}[label=\textup{(H\arabic*)},leftmargin=2.6em,itemsep=1pt]
+\item $u \in [1, k]$ satisfies $\gcd(u, m) = 1$, and both $u$ and $u_2 = \fold_m(2u)$ are unused by $\mathcal{D}$;
+\item $v \in [1, k] \setminus \{u, u_2\}$ is unused by $\mathcal{D}$ and carries an $M$-block $B_M$ of $T_{Pm}$;
+\item $R \subseteq [1, H_{Pm}]$ is a reserved set with $|R| \le 2$, containing no multiple of $p$, and at most one lift of row $u_2$.
+\end{enumerate}
+Then there exists a decomposition $\mathcal{D}' = \mathcal{D}(Pm; \mathcal{H}')$ with lifted hole predicate $\mathcal{H}'(z) \equiv (\mathcal{H}(\fold_m(z)) \wedge p \nmid z)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item every $z \in R \cap (\mathcal{L}_P(m; u) \cup \mathcal{L}_P(m; u_2))$ remains unused by $\mathcal{D}'$;
+\item at most $2g = N + 1$ lifts of row $u$ and at most $3g$ lifts of row $u_2$ are used by $\mathcal{D}'$;
+\item for every unused row $y \in [1, k] \setminus \{u, u_2, v\}$, $\mathcal{D}'$ uses at most $g$ forward lifts of $y$, at most $g$ backward lifts of $y$, and at most $1$ lift of $y$ not divisible by $p$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We assemble $\mathcal{D}'$ from three disjoint families of blocks: all good uniform copies $B^{+c}, B^{-c}$ of the blocks $B \in \mathcal{D}$ (Lemma~\ref{lem:copies}), the $M$-block $B_M$ on row $v$, and $g = (N+1)/2$ conjugated $\mathcal{W}_3$ blocks $G_0, \dots, G_{g-1}$.
+Let $M_+(u) \in \{(N-1)/2, (N+1)/2\}$ be the number of $p$-divisible forward lifts of row $u$, and assign $g_+ = \lceil M_+(u)/2 \rceil$ blocks the scaling $\lambda = m - 2u$ (so row $u$ receives $2g_+$ forward slots) and $g_- = g - g_+$ blocks the scaling $\lambda = 2u$ (so row $u$ receives $2g_-$ backward slots).
+Note that $2g_+ \ge M_+(u)$ and $2g_- \ge N - M_+(u) = M_-(u)$, while $g_+, g_- \le \lceil g/2 \rceil$.
+
+Because $P \notin \{3, 5, 7, 9\}$, a direct check for $p = 3$ ($e \ge 3 \implies P \ge 27$, $h = 13 \ge 9 + 4$), $p = 5$ ($e \ge 2 \implies P \ge 25$, $h = 12 \ge 5 + 4$), and $p \ge 7$ ($P \ge 11$, $h \ge (7N-1)/2 \ge N + 4$) gives the key budget inequality
+\begin{equation}\label{eq:L3-budget}
+  h \;=\; \frac{P - 1}{2} \;\ge\; N + 4.
+\end{equation}
+We fill the lift indices of $G_0, \dots, G_{g-1}$ row by row across all $y \in [1, k]$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Used rows ($y \in \operatorname{Im}(B)$ for a block $B \in \mathcal{D}$)}:
+  Every block $G_i$ has one forward slot and one backward slot on row $y$.
+  By Lemma~\ref{lem:copies}(iii), $B$ has $g$ bad copy indices in one orientation (the major orientation) and $g - 1$ in the other (the minor orientation).
+  We assign the $g$ major bad indices bijectively to the $g$ major slots and the $g - 1$ minor bad indices to the first $g - 1$ minor slots; for the single remaining minor slot, we drop one good minor copy $B^{\pm c^*}$ (using the same dropped index $c^*$ across every $y \in \operatorname{Im}(B)$) and place its row-$y$ lift in the spare minor slot of $G_{g-1}$.
+  No non-bad lift of $y$ is touched outside that single dropped copy, preserving disjointness from all retained copies.
+\item \emph{Unused non-anchor rows ($y \notin \{u, u_2, v\}$)}:
+  Each block $G_i$ has one forward and one backward slot on $y$.
+  The $N = 2g - 1$ $p$-divisible lifts of $y$ fill $g$ slots in the major orientation and $g - 1$ slots in the minor orientation; the single leftover minor slot receives one non-$p$-divisible lift of $y$.
+  Thus $\mathcal{D}'$ uses at most $g$ forward, $g$ backward, and at most $1$ non-$p$-divisible lift of $y$.
+\item \emph{Spare row $v$}:
+  By Lemma~\ref{lem:walk-to-block}(ii) and~\eqref{eq:L3-budget}, the $M$-block uses at most $\lfloor (h+3)/2 \rfloor$ lifts of $v$ in each orientation and no $p$-divisible lifts.
+  Hence the remaining pool of unused lifts of $v$ in each orientation has size at least $h - \lfloor (h+3)/2 \rfloor = \lfloor (h-2)/2 \rfloor \ge (N+1)/2 = g$ (verified directly from $h \ge N + 4$), so all $g$ forward and $g$ backward slots on row $v$ are filled injectively, covering all $N$ $p$-divisible lifts of $v$ while avoiding $B_M$.
+\item \emph{Anchor row $u$}:
+  The $2g_+$ forward slots and $2g_-$ backward slots cover all $N$ $p$-divisible lifts of $u$ and avoid $R$ (each orientation has at least $h - |R| \ge N + 2 \ge 2g$ available parameters).
+  Total lifts of $u$ used: $2g_+ + 2g_- = 2g = N + 1$.
+\item \emph{Second anchor row $u_2$ and coprimality fixing}:
+  Row $u_2$ has $g$ plain slots in each orientation plus one \emph{extra} slot in each block $G_i$ (total $3g$ slots across all $g$ blocks, with $g_+$ extra slots in one orientation and $g_-$ in the other).
+  Fix an orientation $o$, and let $F_o$ be the set of blocks whose extra slot has orientation $o$, so $|F_o| \le \lceil g/2 \rceil = \lfloor (N+3)/4 \rfloor$.
+  Among valid non-mandatory parameters of row $u_2$ in orientation $o$ avoiding $R$ (which hits at most $1$ lift of $u_2$, hence at most $1$ residue class modulo $p$, by~(H3)), we select two distinct non-mandatory residue classes $A_1, A_2$ modulo $p$ and check both $|A_1|, |A_2| \ge |F_o|$ and the total pool bound $h - 1 \ge g + 2|F_o|$ (which holds in all cases from~\eqref{eq:L3-budget}, since $g + 2|F_o| \le N + 2 < N + 3 \le h - 1$):
+  \begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{$N = 1$ ($e = 1$, $p \ge 11$, $h \ge 5$, $g = 1$, $|F_o| \le 1$):} orientation $o$ contains at least $h \ge 5$ valid parameters in distinct residue classes modulo $p$, so excluding the mandatory class leaves at least $h - 1 \ge 4$ non-empty non-mandatory singleton classes; removing at most $1$ class hit by $R$ leaves at least $3$ disjoint singleton classes, which immediately provide disjoint $A_1, A_2$ of size $1 \ge |F_o|$ together with $g = 1$ remaining parameter for the plain slot.
+  \item \emph{$p \ge 5$, $e \ge 2$ ($N \ge 5$):} since there are $p - 1 \ge 4$ non-mandatory classes modulo $p$ and $R$ hits at most $1$ of them, we choose two classes $A_1, A_2$ completely disjoint from $R$; by Lemma~\ref{lem:counting}(ii), each satisfies $|A_i| \ge (N - 1)/2 \ge \lfloor (N + 3)/4 \rfloor \ge |F_o|$ (as $2(N-1) \ge N + 3$ for $N \ge 5$).
+  \item \emph{$p = 3$, $e \ge 3$ ($N \ge 9$):} after removing at most $1$ element of $R$ from the two non-mandatory classes modulo $3$, Lemma~\ref{lem:counting}(ii) gives $|A_i| \ge (N - 1)/2 - 1 \ge \lfloor (N + 3)/4 \rfloor \ge |F_o|$ (as $2(N-3) \ge N + 3$ for $N \ge 9$).
+  \end{itemize}
+  By injecting $F_o$ into $A_1$ and into $A_2$ first, and then injecting the $g$ plain slots into the remaining pool covering the mandatory class (the \emph{triple-fill lemma}), each block $G_i$ receives two candidate indices $a_i \in A_1$ and $b_i \in A_2$ for its extra slot on row $u_2$, pairwise disjoint across all $i$ and from all plain slots, with $a_i \not\equiv b_i \pmod{p}$.
+  By the linearity identity~\eqref{eq:G-linear}, switching the extra slot of $G_i$ from $a_i$ to $b_i$ shifts $\Sigma(G_i)/m$ by $b_i - a_i \not\equiv 0 \pmod{p}$; hence at least one choice ensures $p \nmid \Sigma(G_i)/m$, making every $G_i$ a good $m$-block.
+\end{itemize}
+All blocks in $\mathcal{D}'$ are good and pairwise disjoint, every multiple $cm$ lies in $B_M$, every bad copy lift and every $p$-divisible lift of an unused row lies in $\bigcup G_i$, and every remaining non-unit is a non-$p$-divisible lift of a hole in $\mathcal{H}$.
+This establishes~(i)--(iii).
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\small,
+  box/.style={draw, rounded corners=3pt, minimum height=0.72cm, align=center, font=\scriptsize}]
+  \node[font=\bfseries\small] at (0, 3.65) {Architecture of Single-Step Prime-Power Introduction ($T_m \longrightarrow T_{Pm}$, $P = p^e \ge 11$)};
+
+  % Left column: rows of T_m
+  \node[box, fill=gray!12, minimum width=2.25cm] (r0) at (-5.2, 2.55) {Multiples\\$cm\ (1 \le c \le h)$};
+  \node[box, fill=orange!14, minimum width=2.25cm] (rv) at (-5.2, 1.48) {Spare row $v$\\($2h{+}1$ lifts)};
+  \node[box, fill=blue!12, minimum width=2.25cm] (ru) at (-5.2, 0.30) {Anchor row $u$\\($2h{+}1$ lifts)};
+  \node[box, fill=purple!12, minimum width=2.25cm] (ru2) at (-5.2, -0.78) {Anchor $u_2$\\($2h{+}1$ lifts)};
+  \node[box, fill=teal!12, minimum width=2.25cm] (ro) at (-5.2, -1.95) {Old blocks $B \in \mathcal{D}$\\\& unused rows $y$};
+
+  % Middle column: M-block and Good Copies
+  \node[box, fill=orange!22, draw=orange!70!black, minimum width=3.45cm, minimum height=1.50cm] (Mblk) at (-1.15, 2.02)
+    {\textbf{$M$-block $B_M$ (size $P$)}\\All $h$ multiples $cm$\\$+$ $h{+}1$ lifts of row $v$\\(no $p$-multiples)};
+
+  \node[box, fill=teal!18, draw=teal!65!black, minimum width=3.45cm, minimum height=1.15cm] (Copies) at (-1.15, -1.95)
+    {\textbf{Good uniform copies}\\$B^{+c}, B^{-c}$ ($p \nmid \kappa_B \pm cm$)\\(all but $N$ bad indices)};
+
+  % Right column: G-blocks (top) and Surviving invariant (bottom) with generous vertical gap
+  \node[box, fill=blue!15, draw=blue!65!black, minimum width=4.15cm, inner sep=5pt] (Gblk) at (3.75, 0.85)
+    {\textbf{$g = (N{+}1)/2$ Paired $G$-blocks}\\(conjugated $\mathcal{W}_3^{(\pm 2u)}$, size $m$)\\[3pt]
+     $\bullet$ Absorbs all $N$ bad copies\\
+     $\bullet$ Absorbs all $p$-div.\ lifts\\
+     $\bullet$ Row $u$: $\le 2g = N{+}1$ lifts\\
+     $\bullet$ Row $u_2$: $\le 3g$ lifts\\
+     \quad\textit{(2-class coprimality fix)}\\
+     $\bullet$ Other $y$: $\le 1$ non-$p$ lift};
+
+  \node[box, fill=green!14, draw=green!55!black, minimum width=4.15cm, inner sep=5pt] (Surv) at (3.75, -2.05)
+    {\textbf{Surviving Invariant $\mathcal{I}(Pm)$}\\Reserved anchor $(u', u_2')$\\$+$ consec.\ spares $(z, z{+}m)$\\on row $u$ ($N{+}2 < h$)};
+
+  % Arrows
+  \draw[->, thick, orange!75!black] (r0.east) -- ($(Mblk.west)+(0,0.45)$);
+  \draw[->, thick, orange!75!black] (rv.east) -- ($(Mblk.west)+(0,-0.45)$);
+  \draw[->, thick, orange!75!black, dashed]
+    (rv.east) to[out=-28, in=180] (-1.35, 0.88)
+    -- node[below, font=\tiny, pos=0.48] {rem.\ $\ge g$ each ori.} ($(Gblk.west)+(0,0.03)$);
+  \draw[->, thick, blue!70!black] (ru.east) -- ($(Gblk.west)+(0,-0.55)$);
+  \draw[->, thick, purple!70!black] (ru2.east) -- ($(Gblk.west)+(0,-1.05)$);
+  \draw[->, thick, teal!70!black] (ro.east) -- (Copies.west);
+  \draw[->, thick, teal!70!black, dashed]
+    (Copies.east) to[out=22, in=210]
+    node[above left, font=\tiny, align=center, pos=0.52, inner sep=1.5pt] {$N$ bad\\copies}
+    ($(Gblk.west)+(0,-1.42)$);
+  \draw[->, thick, green!50!black] (Gblk.south) -- (Surv.north);
+\end{tikzpicture}
+\caption{Global flow of the single-step prime-power introduction engine (Theorem~\ref{thm:intro-engine}) and invariant persistence (Theorem~\ref{thm:persist}).
+Every multiple of $m$ enters the $M$-block; good uniform copies cover all non-bad lifts of old blocks; the $g = (N+1)/2$ paired $\mathcal{W}_3$ absorption blocks absorb every bad copy lift and every $p$-divisible lift while fixing $\gcd(\Sigma_G, Pm) = m$ on row $u_2$; and the reserved anchor pair $(u', u_2')$ together with consecutive spares $(z, z+m)$ on row $u$ survive unused.}
+\label{fig:intro-engine}
+\end{figure}
+
+\subsection{Persistence of the Inductive Invariant}
+
+\begin{theorem}[Invariant Persistence]\label{thm:persist}
+Let $m \ge 5$ be odd and let $P = p^e \notin \{3, 5, 7, 9\}$ be an odd prime power with $p \nmid m$.
+If $T_m$ carries an inductive invariant $\mathcal{I}(m)$ (Definition~\ref{def:inv}), then $T_{Pm}$ carries an inductive invariant $\mathcal{I}(Pm)$ with anchor $u' = u + c_A m$ (where $c_A \in \{0, 1\}$ is chosen so $p \nmid u'$) and prime-power-safe spares $z, z + m$ on row $u$.
+\end{theorem}
+
+\begin{proof}
+Since $P \ge 11$ and $p \nmid m$, prime-power spare-safety of $\mathcal{I}(m)$ provides a free spare $w \in \{v, v'\}$ outside $\{u, u_2\}$ with $P \nmid w$.
+Theorem~\ref{thm:mblock} gives an $M$-block $B_M$ of $T_{Pm}$ on row $w$.
+Put $u' = u$ if $p \nmid u$ and $u' = u + m$ if $p \mid u$ (since $p \nmid m$, $p \nmid u'$ in either case), and set $u_2' = \fold_{Pm}(2u')$.
+Then $u' \in \mathcal{L}_P(m; u)$, $u_2' \in \mathcal{L}_P(m; u_2)$, both are coprime to $Pm$, and $u_2' \neq u'$.
+Applying Theorem~\ref{thm:intro-engine} with $\mathcal{H} = \emptyset$ and reserved set $R = \{u', u_2'\}$ produces a complete block decomposition $\mathcal{D}(Pm)$ in which $u', u_2'$ are free and at most $2g = N + 1$ lifts of row $u$ are used.
+
+Let $\mathrm{Bad}$ be the set of lifts of row $u$ used by $\mathcal{D}(Pm)$, together with $u'$.
+Then $|\mathrm{Bad}| \le N + 2 < h$ by~\eqref{eq:L3-budget}.
+Consider the $h$ pairwise disjoint consecutive same-orientation pairs on row $u$:
+\[
+  \bigl(u + (2j)m,\; u + (2j+1)m\bigr)\ \text{forward}, \qquad
+  \bigl((2j+1)m - u,\; (2j+2)m - u\bigr)\ \text{backward},
+\]
+parametrized by $t \in \{0, 1, \dots, h-1\}$ (choosing forward orientation for even $t$ and backward for odd $t$, with indices $t, t+1$).
+By the pigeonhole principle, since $|\mathrm{Bad}| < h$, at least one pair $(z, z + m)$ avoids $\mathrm{Bad}$ completely.
+Then $z$ and $z + m$ are free lifts of row $u$, distinct from $u'$ and from $u_2'$ (since row $u$ is disjoint from row $u_2$), and differ by $1 \cdot m$ with $m \mid Pm$, so they are prime-power spare-safe.
+\end{proof}
+
+When $P \in \{5, 7, 9\}$ and $T_m$ carries a free \emph{class spare} $v \notin \{u, u_2\}$ with $v m^{-1} \bmod P \in \mathcal{A}_P$ (Proposition~\ref{prop:mblock-small}), the exact same construction applies with a simplified spare selection: for $P \in \{5, 7\}$, $g = 1$ (single $G$-block, using at most one extra fourth free row when $P = 5$), and two unused forward lifts $y + c m, y + c' m$ ($0 \le c < c' \le h \le 4$) of an unused unit row $y$ differ by $\delta m$ with $1 \le \delta \le 4 < 11$, giving prime-power spare-safety.
+We invoke these small-modulus introductions only at the base level (Section~\ref{sec:bases}), never iteratively on top of another introduction.
+
+% ============================================================================
+\section{The Three Base Families}\label{sec:bases}
+% ============================================================================
+
+Peeling prime powers $r^e \ge 11$ via Theorem~\ref{thm:persist} leaves three infinite families of two-prime bases that cannot be obtained by peeling a prime power onto a smaller valid base:
+(i)~orders $q \cdot p^a$ with $q \in \{3, 5, 7\}$ and $a \ge 2$ (where $T_q$ is too small for Theorem~\ref{thm:intro-engine}, or $q = 7, p = 3$);
+(ii)~orders $9q$ ($q \ge 11$ prime); and
+(iii)~products of two prime powers $p^a q^b$ ($a, b \ge 2$).
+We construct all three families explicitly in this section.
+
+\subsection{Bridge Bases \texorpdfstring{$W(q; P)$ for $q \in \{3, 5, 7\}$}{W(q; P) for q in {3, 5, 7}} and Small Introductions}\label{subsec:bridge}
+
+Fix $q \in \{3, 5, 7\}$ and an odd prime power $P = p^a$ ($p \neq q$, $a \ge 2$, $P \ge 11$).
+We build a complete decomposition $\mathcal{D}(qP)$---called the \emph{bridge base} $W(q; P)$---from two ingredients:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item an $M$-block $B_M$ of $T_{Pq}$ on row $v = 1$ of $T_q$ (which covers every multiple of $q$ in $[1, H_{qP}]$ and $h + 1$ lifts of row $1$, i.e., integers $\equiv \pm 1 \pmod{q}$);
+\item for each nonzero residue class $t \in \{1, \dots, q-1\} \pmod{q}$, a pairwise disjoint family of constant-residue $q$-blocks (Lemma~\ref{lem:const-block}) covering all multiples of $p$ in class $t$ that were not already taken by $B_M$, completed with unit fillers $> X_q$ from class $t$ (where $X_3 = 19$, $X_5 = 32$, $X_7 = 5$).
+\end{enumerate}
+For any $q$-set $S$ of elements in class $t \not\equiv 0 \pmod{q}$, Lemma~\ref{lem:const-block} implies that $S$ forms a good $q$-block of $T_{q p^a}$ if and only if $p \nmid \sum_{x \in S} x$ (since $q^2 \nmid q p^a$, the exponent of $q$ is $1$ and $q \mid \sum_{x \in S} x$ holds automatically).
+
+To ensure that the small units $\le X_q$ needed as anchors, spares, and class spares for subsequent $5$- or $7$-introductions remain completely free, we first establish \emph{protected zones} for the $M$-block $B_M$.
+
+\begin{lemma}[Protected-zone $M$-blocks]\label{lem:zone}
+Let $R \ge 11$ be odd.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item If $3 \nmid R$ and $R \ge 83$, there is an $M$-block $B_M$ of $T_{3R}$ on row $v = 1$ (using template $\mathcal{T}_1$ with threshold orientations) that leaves every $x \in [1, 19]$ with $3 \nmid x$ unused.
+\item If $5 \nmid R$ and $R \ge 17$, the $M$-block of Theorem~\ref{thm:mblock} for $T_{5R}$ on row $v = 1$ leaves $x = 1$ unused whenever $R \equiv 1, 2 \pmod{5}$, leaves $x = 4$ unused whenever $R \equiv 3, 4 \pmod{5}$, and leaves every lift of row $2$ of $T_5$ (i.e., all $x \equiv 2, 3 \pmod{5}$) unused.
+\item If $7 \nmid R$, the $M$-block of Theorem~\ref{thm:mblock} for $T_{7R}$ on row $v = 1$ leaves every lift of rows $2$ and $3$ of $T_7$ (in particular $x \in \{2, 4, 5\}$) unused.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts~(ii) and~(iii) are immediate from Lemma~\ref{lem:walk-to-block}(i): an $M$-block on row $v = 1$ of $T_q$ never touches lifts of any row $y \neq 1$.
+For $q = 5$ and $W = \val(5^{-1} \bmod R)$, write $5W = jR + 1$ with $j \in \{1, 2, 3, 4\}$ (matching $R \equiv 4, 2, 3, 1 \pmod 5$).
+In Theorem~\ref{thm:mblock}, $x = 1$ is the forward $0$-lift (move $\mu = W$), which is never an extra move of the selected template when $j \in \{2, 4\}$ ($W \in [2R/5, 4R/5]$), while $x = 4$ is the backward $1$-lift (move $\mu = 1 - W$), which is excluded when $j \in \{1, 3\}$.
+
+For~(i), let $R = 2h + 1 \ge 11$ with $3 \nmid R$, and put $C_3(R) = \min(6, \lfloor (R-11)/12 \rfloor)$, so $12 C_3(R) + 11 \le R$ and $C_3(R) = 6$ for $R \ge 83$.
+We use template $\mathcal{T}_1$, whose $h + 1$ extras are all distinct: $\{-(h-1), \dots, -1\} \cup \{1, h\}$.
+If $R \equiv 5 \pmod 6$ (so $3W = R + 1 = 2h + 2$), we orient $h$ and all negative extras $-j$ with $j \ge h + 1 - \lfloor h/2 \rfloor$ as forward, and $1$ together with the remaining negative extras as backward; this gives $F = \lfloor h/2 \rfloor$ forward extras, and every lift index $c_f, c_b$ used satisfies $c > C_3(R)$ since $12 C_3(R) + 11 \le 2h + 1$.
+If $R \equiv 1 \pmod 6$ (so $3W = 2R + 1 = 4h + 3$), we symmetrically orient $1$ and negative extras $-j$ with $j \le \lfloor h/2 \rfloor - 1$ as forward, and $h$ with the remaining negative extras as backward; again $F = \lfloor h/2 \rfloor$ and every used lift index exceeds $C_3(R)$.
+For $C_3(R) = 6$, all forward lifts $1 + 3c$ ($0 \le c \le 6$) and backward lifts $3c - 1$ ($1 \le c \le 6$)---precisely all non-multiples of $3$ in $[1, 19]$---avoid $B_M$.
+\end{proof}
+
+To complete the $q$-blocks in each nonzero class $t \pmod{q}$, we use the following exchange lemma.
+
+\begin{lemma}[Exchange Lemma]\label{lem:exchange}
+Let $p$ be a prime, $U \subseteq \N$ a finite set of integers prime to $p$, and $1 \le r < |U|$.
+If either $p \nmid r$ or $U$ meets at least two distinct residue classes modulo $p$, then there exists an $r$-subset $V \subseteq U$ with $p \nmid \sum_{x \in V} x$.
+\end{lemma}
+
+\begin{proof}
+Pick any $r$-subset $S \subseteq U$.
+If $p \nmid \sum_{x \in S} x$, we are done.
+Otherwise, if every swap replacing $s \in S$ by $y \in U \setminus S$ keeps the sum divisible by $p$, then $s \equiv y \pmod{p}$ for all $s \in S$ and $y \in U \setminus S$.
+Since $U \setminus S \neq \emptyset$, all elements of $U$ lie in a single nonzero residue class $y_0 \pmod{p}$.
+This contradicts the second hypothesis directly, and under $p \nmid r$ yields $\sum_{x \in S} x \equiv r y_0 \not\equiv 0 \pmod{p}$, also a contradiction.
+\end{proof}
+
+\begin{proposition}[Bridge bases $W(q; P)$ and small introductions]\label{prop:bridge}
+Let $p$ be an odd prime and $a \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=2pt]
+\item ($W(3; p^a)$) If $p \ge 5$ and $3 p^a \notin \{75, 147, 375\}$, then $T_{3 p^a}$ carries an inductive invariant $\mathcal{I}(3 p^a)$ with anchor $(1, 2)$, spare $4$, and every unit $y \in [1, 19]$ free.
+  Moreover, if $p \neq 5$ then $[1, 19]$ contains a free class spare for $P' = 5$ (yielding $\mathcal{I}(15 p^a)$ for all $p \ge 7$, $a \ge 2$, $3 p^a \neq 147$), and if $p \neq 7$ then $[1, 19]$ contains a free class spare for $P' = 7$ (yielding $\mathcal{I}(21 p^a)$ for all $p \notin \{3, 7\}$, $a \ge 2$, $3 p^a \notin \{75, 375\}$).
+\item ($W(5; p^a)$) If $p \neq 5$ and $5 p^a \notin \{45, 135, 245, 405, 1215\}$, then $T_{5 p^a}$ carries $\mathcal{I}(5 p^a)$ with anchor $(1, 2)$ or $(4, 8)$ and spare $3$ or $7$.
+\item ($W(7; 3^a)$) If $a \ge 5$ (i.e., $7 \cdot 3^a \notin \{63, 189, 567\}$), then $T_{7 \cdot 3^a}$ carries $\mathcal{I}(7 \cdot 3^a)$ with anchor $(2, 4)$ and spare $5$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In each case, let $B_M$ be the protected-zone $M$-block of Lemma~\ref{lem:zone} on $T_{q p^a}$.
+Fix a nonzero residue class $t \in [1, q-1] \pmod{q}$, and let $H_t$ be the set of multiples of $p$ in $[1, H_{q p^a}]$ congruent to $t \pmod{q}$ and outside $B_M$.
+By the Chinese remainder theorem, $|H_t| \le \lfloor H_{q p^a} / (pq) \rfloor + 1$.
+We partition $H_t$ into chunks of sizes $s_1, \dots, s_\ell \in [1, q-1]$ with $p \nmid (q - s_i)$ (for $q < p$ any division into full chunks of size $q-1$ plus at most one partial chunk works; for $p = 3$ and $q \in \{5, 7\}$, a partial chunk with $3 \mid (q - s)$ borrows one element from a full chunk, or uses two residue classes mod $3$ via Lemma~\ref{lem:exchange} when $|H_t| = 1$).
+Because the $M$-block uses at most $\lfloor (h+3)/2 \rfloor$ lifts in each of the two classes $\pm 1 \pmod q$ (and none in other classes), the pool $U_t$ of free units $> X_q$ in class $t$ satisfies
+\[
+  |U_t| \;\ge\; \Bigl\lfloor \frac{H_{q p^a}}{q} \Bigr\rfloor - \Bigl(\Bigl\lfloor \frac{H_{q p^a}}{pq} \Bigr\rfloor + 1\Bigr) - \Bigl\lfloor \frac{h+3}{2} \Bigr\rfloor - \Bigl(\Bigl\lfloor \frac{X_q}{q} \Bigr\rfloor + 1\Bigr),
+\]
+while the total filler demand (plus slack for Lemma~\ref{lem:exchange}) is at most $|H_t|/(q-1) + c_q$ (with $c_3 = 3$, $c_5 = 8$, $c_7 = 10$).
+Evaluating the resulting linear inequality in $P = p^a$ verifies sufficiency in every regime:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item $q = 3, X_3 = 19$: holds for $p = 5, P \ge 625$; $p = 7, P \ge 343$; and $p \ge 11, P \ge 121$ (the only exceptions with $a \ge 2$ are $3P \in \{75, 147, 375\}$).
+  Every unit $y \le 19$ is free, giving anchor $(1, 2)$, spare $4 < 11$, and class spares inside $\{4, 7, 8, 16, 17\}$ for $P' = 5$ and inside $\{4, 8, 16\}$ for $P' = 7$ across all nonzero residues of $3 p^a$ modulo $5$ and $7$.
+\item $q = 5, X_5 = 32$: holds for $p = 3, P \ge 729$; $p = 7, P \ge 343$; and $p \ge 11, P \ge 121$ (exceptions: $5P \in \{45, 135, 245, 405, 1215\}$).
+  Lemma~\ref{lem:zone}(ii) leaves $(1, 2)$ or $(4, 8)$ free together with spare $3$ (if $p \neq 3$) or $7$ (if $p = 3$).
+\item $q = 7, X_7 = 5$: holds for $p = 3, a \ge 5$ ($P \ge 243$; exceptions: $7 \cdot 3^a \in \{63, 189, 567\}$), leaving $(2, 4)$ and $5$ free by Lemma~\ref{lem:zone}(iii).
+\end{itemize}
+Greedy tiling of each class via Lemma~\ref{lem:exchange} completes the decomposition without touching any unit $\le X_q$.
+\end{proof}
+
+\subsection{The Family \texorpdfstring{$9q$ for Primes $q \ge 23$}{9q for Primes q >= 23}}\label{subsec:nine}
+
+When $n = 9q = 3^2 q$ with $q$ prime, the modulus $P = 9$ lies outside Theorem~\ref{thm:intro-engine}.
+We handle all primes $q \ge 23$ directly on top of the empty prime decomposition $\mathcal{D}(q)$.
+
+\begin{proposition}[The $9q$ family]\label{prop:nine}
+For every prime $q \ge 23$, the tournament $T_{9q}$ carries an inductive invariant $\mathcal{I}(9q)$.
+\end{proposition}
+
+\begin{proof}
+Write $q = 2k + 1$ with $k \ge 11$.
+In $\mathcal{D}(q)$, every row $y \in [1, k]$ is free.
+We run a modulus-$9$ introduction ($p = 3$, $N = 3$, $h = 4$, $g = 2$) with anchor $(u, u_2) = (1, 2)$ and reserved anchor pair $R = \{u', u_2'\}$ ($u' = 1$, $u_2' = 2$).
+First, since $3 \nmid q$, an explicit check over $q \bmod 9 \in \{1, 2, 4, 5, 7, 8\}$ selects a row $v \in [4, 11] \setminus \{6\}$ (namely $v = 4, 8, 7, 11, 10, 5$ respectively) satisfying $v q^{-1} \equiv 4 \pmod{9}$.
+Since $v \le 11 \le k$, Proposition~\ref{prop:mblock-small} provides an $M$-block $B_M$ of $T_{9q}$ on row $v$ using $3$ forward and $2$ backward lifts of $v$, leaving $2$ forward and $2$ backward lifts of $v$ free for the $g = 2$ $G$-blocks.
+
+Assign the two $G$-blocks $G_0, G_1$ the opposite scalings $\lambda_0 = q - 2$ and $\lambda_1 = 2$.
+Because $v \notin \{1, 2, 3, 6\}$, the free unit rows $3$ and $6$ lie outside $\{u, u_2, v\}$.
+We use row $3$ to fix the coprimality condition $3 \nmid \Sigma(G_0)/q$ (picking one of two non-$3$-divisible candidate indices for its spare minor slot in $G_0$) and row $6$ to fix $3 \nmid \Sigma(G_1)/q$ in $G_1$.
+Consequently, row $u_2 = 2$ fills only plain slots: two forward and two backward lifts plus one extra lift of opposite orientation in each block, avoiding $u_2'$.
+All $9$-block and $q$-block lifts are pairwise disjoint and cover every multiple of $3$ and $q$.
+Finally, since at most $2$ forward lifts of the unused row $3$ are used out of $h + 1 = 5$ forward lifts, at least two forward lifts $3 + c q, 3 + c' q$ ($0 \le c < c' \le 4$) remain free, differing by $\delta q$ with $1 \le \delta \le 4 < 11$, yielding prime-power spare-safety for $\mathcal{I}(9q)$.
+\end{proof}
+
+\subsection{Two Prime Powers \texorpdfstring{$p^a q^b$ ($a, b \ge 2$)}{p\textasciicircum a q\textasciicircum b (a, b >= 2)}: Hole-Closing and Exact Algebraic Bounds}\label{subsec:holes}
+
+Now consider $n = p^a q^b$ where $p \neq q$ are odd primes and $a, b \ge 2$.
+Define the finite set of $15$ hole-closing exceptions:
+\begin{equation}\label{eq:exc-h}
+\begin{aligned}
+  \EXCH \;=\; \{&225,\; 441,\; 675,\; 1089,\; 1125,\; 1225,\; 1323,\; 1521,\\
+                &2025,\; 2601,\; 3025,\; 3249,\; 4225,\; 4761,\; 5929\},
+\end{aligned}
+\end{equation}
+consisting of $3^2 5^2$, $3^2 7^2$, $3^3 5^2$, $3^2 11^2$, $3^2 5^3$, $5^2 7^2$, $3^3 7^2$, $3^2 13^2$, $3^4 5^2$, $3^2 17^2$, $5^2 11^2$, $3^2 19^2$, $5^2 13^2$, $3^2 23^2$, and $7^2 11^2$.
+Without loss of generality (by symmetry of $p^a$ and $q^b$, since $p^a \neq q^b$), assume $Q = q^b < P = p^a$, and set
+\[
+  N = p^{a-1}, \qquad M = q^{b-1}, \qquad k = \frac{Q - 1}{2}, \qquad L = \frac{PQ - 1}{2}.
+\]
+Because $Q = qM \ge 9$, we have $k \ge 4$.
+Start from the empty hole-bearing decomposition $\mathcal{D}_0 = \mathcal{D}(Q; \mathcal{H}_0)$ where $\mathcal{H}_0(y) \equiv (q \mid y)$ (every non-unit of $T_Q$ is a multiple of $q$).
+Pick anchor $(u, u_2) = (1, 2)$ and spare $v = 4$ (if $q = 3$) or $v = 3$ (if $q \ge 5$), so $1 \le v \le k$ and $q \nmid v$.
+Whenever $N \ge 11$, we have $P = pN \ge 33$, so $P \notin \{3, 5, 7, 9\}$ and $P \nmid v$.
+Applying Theorem~\ref{thm:intro-engine} to $\mathcal{D}_0$ with reserved anchor pair $R = \{a_1, a_2\}$ ($a_1 = u' \in \mathcal{L}_P(Q; 1)$, $a_2 = \fold_{PQ}(2a_1) \in \mathcal{L}_P(Q; 2)$) produces a partial decomposition $\mathcal{D}'$ of $T_{PQ}$ whose remaining uncovered non-units are precisely the free multiples of $q$ in $[1, L]$ that are not divisible by $p$.
+
+Before filling these holes, we immediately reserve two consecutive free spares $s_1, s_2 \in \mathcal{L}_P(Q; 1)$ ($s_2 = s_1 + Q$) on row $1$ (exactly as in Theorem~\ref{thm:persist}, since $|\mathrm{Bad}| \le N + 2 < h$), and set $\Res = \{a_1, a_2, s_1, s_2\}$.
+We then fill the remaining holes independently in each nonzero class $t \in \{1, \dots, p-1\} \pmod{p}$ using constant-residue $p$-blocks (Lemma~\ref{lem:const-block}).
+By Lemma~\ref{lem:const-block}, a $p$-set $S \subseteq [1, L]$ with all elements $\equiv t \not\equiv 0 \pmod{p}$ forms a good $p$-block of $T_{p^a q^b}$ if and only if
+\[
+  q \nmid \sum_{x \in S} x \qquad\text{and}\qquad p^2 \nmid \sum_{x \in S} x.
+\]
+
+\begin{lemma}[Two-residue partial chunk and class tiling]\label{lem:two-res}
+Let $p, q \ge 3$, $c, c_W \ge 0$, and let $H, W \subseteq \N$ satisfy $q \mid x$ for all $x \in H$ and $q \nmid x$ for all $x \in W$.
+Suppose $A, B \subseteq W$ satisfy $x \equiv 1 \pmod q$ for all $x \in A$, $x \equiv q - 1 \pmod q$ for all $x \in B$, and:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $|W \cap (r + p^2\Z)| \le c_W$ and $|A \cap (r + p^2\Z)|,\; |B \cap (r + p^2\Z)| \le c$ for every residue $r$;
+\item $|A| \ge 1$, $|B| \ge 1$, $|A| + |B| \ge \max(p + c,\, 2c + 3)$;
+\item $|W| \ge (p - 1) + \lfloor |H| / (p - 1) \rfloor + c_W$.
+\end{enumerate}
+Then there exists a pairwise disjoint list of $p$-subsets of $H \cup W$ covering all of $H$ such that every subset $S$ satisfies $q \nmid \sum_{x \in S} x$ and $p^2 \nmid \sum_{x \in S} x$.
+\end{lemma}
+
+\begin{proof}
+Write $|H| = j(p-1) + r$ with $0 \le r < p - 1$.
+Since $1 \not\equiv q - 1 \pmod{q}$ ($q \ge 3$), $A$ and $B$ are disjoint.
+First suppose $r > 0$, and take any $r$-subset $C_0 \subseteq H$ (so $q \mid \sigma := \sum_{x \in C_0} x$); we need $d = p - r \in [2, p-1]$ fillers from $A \cup B$.
+Since $|A| + |B| \ge 2c + 3$, by symmetry we may assume $|A| \ge c + 2$.
+Set $y_0 = \min(|B|, d - 1) \ge 1$.
+The two consecutive counts $y \in \{y_0 - 1, y_0\}$ give filler sums congruent modulo $q$ to $(d - y) \cdot 1 + y \cdot (q - 1) \equiv d - 2y \pmod{q}$, which differ by $2 \not\equiv 0 \pmod{q}$; hence at least one $y \in \{y_0 - 1, y_0\}$ satisfies $q \nmid \sigma + (d - y) \cdot 1 + y \cdot (q - 1)$.
+Setting $x = d - y \ge 1$, we have $y \le |B|$ and $x + c \le |A|$ (checking both $y = y_0$ and $y = y_0 - 1$ using $|A| + |B| \ge p + c \ge d + 1 + c$ and $|A| \ge c + 2$).
+Choose any $y$-subset $V_B \subseteq B$ and any $(x-1)$-subset $V_A \subseteq A$.
+In $A \setminus V_A$ there remain at least $c + 1$ elements, while at most $c$ elements lie in the single bad residue class modulo $p^2$ that makes $p^2 \mid (\sigma + \sum V_A + \sum V_B + z)$; pick $z \in A \setminus V_A$ outside that class.
+Then $S_0 = C_0 \cup V_A \cup V_B \cup \{z\}$ has size $p$ with $q \nmid \sum S_0$ and $p^2 \nmid \sum S_0$.
+
+After removing $C_0$ from $H$ and $V_0 = V_A \cup V_B \cup \{z\}$ (of size $\le p - 1$) from $W$, we partition $H \setminus C_0$ into $j$ full chunks of size $p - 1$.
+For each full chunk $C$ ($q \mid \sum C$), completing $C$ with \emph{any} single unit $w \in W'$ automatically gives $q \nmid (\sum C + w)$ because $q \nmid w$.
+Since $|W| - |V_0| \ge j + c_W$, at every step at least $c_W + 1$ unused elements of $W$ remain, so at least one avoids the single bad residue class modulo $p^2$.
+\end{proof}
+
+We now verify the hypotheses of Lemma~\ref{lem:two-res} for each class $t \in [1, p-1]$ using exact row accounting and the Chinese remainder theorem.
+Let $W_{\mathrm{rows}} = \{y \in [1, k] : q \nmid y \text{ and } y \neq v\}$, and let $AB_{\mathrm{rows}} = \{y \in W_{\mathrm{rows}} : y \equiv \pm 1 \pmod{q}\}$.
+Set
+\begin{align*}
+  H_t &\;=\; \{x \in [1, L] : q \mid x,\; x \equiv t \pmod p,\; x \text{ unused by } \mathcal{D}'\}, \\
+  W_t &\;=\; \Bigl(\bigcup_{y \in W_{\mathrm{rows}}} \{x \in \mathcal{L}_P(Q; y) : x \equiv t \pmod p,\; x \text{ unused by } \mathcal{D}'\}\Bigr) \setminus \Res,
+\end{align*}
+and define $A_t = \{x \in W_t : x \equiv 1 \pmod q\}$ and $B_t = \{x \in W_t : x \equiv q - 1 \pmod q\}$.
+
+\begin{lemma}[Exact row accounting and CRT bounds]\label{lem:hole-counts}
+Assume $N \ge 11$. For every class $t \in \{1, \dots, p-1\}$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em,itemsep=1pt]
+\item $|W_{\mathrm{rows}}| = k - (M-1)/2 - 1$ and $|AB_{\mathrm{rows}}| \ge M - 1$.
+\item $|H_t| \le \frac{M-1}{2}(N+1) + \lfloor ((P-1)/2 + p)/p \rfloor$.
+\item $|W_t \cap (r + p^2\Z)| \le \lfloor L/p^2 \rfloor + 1 =: c_W$ and $|A_t \cap (r + p^2\Z)|,\; |B_t \cap (r + p^2\Z)| \le \lfloor L/(q p^2) \rfloor + 1 =: c$ for every residue $r$.
+\item $|A_t| \ge 1$ and $|B_t| \ge 1$.
+\item For every subset $S \subseteq W_{\mathrm{rows}}$, the pool $W_t(S)$ of free lifts of $S$ in class $t$ outside $\Res$ satisfies
+\[
+  |W_t(S)| \;\ge\; |S|(N - 2) - \Bigl(\frac{N+1}{2} + 4\Bigr).
+\]
+In particular, $|W_t| \ge (k - (M-1)/2 - 1)(N - 2) - ((N+1)/2 + 4)$ and $|A_t| + |B_t| \ge (M - 1)(N - 2) - ((N+1)/2 + 4)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i)~The multiples of $q$ in $[1, k]$ number exactly $(M-1)/2$ (since $Q = qM$ with $q, M$ odd), and $v \in [1, k]$ satisfies $q \nmid v$, giving $|W_{\mathrm{rows}}| = k - (M-1)/2 - 1$.
+Writing $M = 2s + 1$, the $s + 1$ integers $jq + 1$ ($0 \le j \le s$) and the $s$ integers $(j+1)q - 1$ ($0 \le j < s$) are pairwise distinct elements of $[1, k]$ with residue $\pm 1 \pmod q$; removing at most $v$ leaves $|AB_{\mathrm{rows}}| \ge M - 1$.
+
+(ii)~Every $x \in H_t$ is either a multiple $cQ$ ($1 \le c \le (P-1)/2$, at most $\lfloor ((P-1)/2 + p)/p \rfloor$ of which lie in class $t \pmod p$) or a class-$t$ lift of one of the $(M-1)/2$ hole rows $q \mid y$ in $[1, k]$ (each contributing at most $N + 1$ lifts by Lemma~\ref{lem:counting}(ii)).
+
+(iii)~Elements of $[0, L]$ in a fixed residue class modulo $d$ number at most $\lfloor L/d \rfloor + 1$.
+Applying this with $d = p^2$ bounds $W_t$; since $\gcd(q, p^2) = 1$, elements of $A_t$ (or $B_t$) in a fixed class modulo $p^2$ lie in a single class modulo $q p^2$ by the Chinese remainder theorem, yielding $c = \lfloor L/(q p^2) \rfloor + 1$.
+
+(iv)--(v)~Every $p$-divisible lift of rows $1$ and $2$ is covered by $\mathcal{D}'$ (since $p \mid z$ implies $\gcd(z, PQ) > 1$ and $\neg \mathcal{H}'(z)$), and there are exactly $N$ such lifts on each row by Lemma~\ref{lem:counting}(i).
+Subtracting $N$ from Theorem~\ref{thm:intro-engine}(ii)'s total bounds ($2g = N + 1$ on row $1$ and $3g = 3(N+1)/2$ on row $2$) shows that $\mathcal{D}'$ uses at most $1$ non-$p$-divisible lift of row $1$ and at most $(N+3)/2 = (N+1)/2 + 1$ non-$p$-divisible lifts of row $2$.
+Meanwhile, $\Res$ has at most $3$ elements on row $1$ ($a_1, s_1, s_2$), at most $1$ element on row $2$ ($a_2$), and none on any other row $y \in W_{\mathrm{rows}}$.
+
+For~(iv), row $1 \in W_{\mathrm{rows}}$ has at least $(N-1)/2 \ge 5$ forward lifts in class $t$ (all $\equiv 1 \pmod q$, since $q \mid Q$) and at least $(N-1)/2 \ge 5$ backward lifts in class $t$ (all $\equiv q - 1 \pmod q$); removing at most $1$ lift used by $\mathcal{D}'$ and at most $3$ elements of $\Res$ on row $1$ leaves at least $5 - 4 = 1$ element in each of $A_t$ and $B_t$.
+
+For~(v), each row $y \in S$ has at least $N - 1$ lifts in class $t$ (Lemma~\ref{lem:counting}(ii)).
+Removing used non-$p$-divisible lifts and $\Res$ leaves at least $N - 2$ lifts on every generic row $y \notin \{1, 2\}$, at least $(N - 1) - 1 - 3 = (N - 2) - 3$ on row $1$, and at least $(N - 1) - ((N+1)/2 + 1) - 1 = (N - 2) - ((N+1)/2 + 1)$ on row $2$.
+Summing over $y \in S$ yields a total shortfall of at most $3 + ((N+1)/2 + 1) = (N+1)/2 + 4$.
+Finally, because $q \mid Q$, every forward or backward lift of a row $y \equiv \pm 1 \pmod q$ satisfies $x \equiv \pm 1 \pmod q$, so $W_t(AB_{\mathrm{rows}}) \subseteq A_t \cup B_t$.
+\end{proof}
+
+By Lemmas~\ref{lem:two-res} and~\ref{lem:hole-counts}, all classes $t \in [1, p-1]$ tile cleanly (and hence yield $\mathcal{I}(PQ)$ with anchor $(a_1, a_2)$ and consecutive spares $(s_1, s_2)$) as soon as the four explicit inequalities $\mathsf{HC}(p, q, N, M)$ hold:
+\begin{equation}\label{eq:holes-cond}
+\begin{aligned}
+  &\text{(C1)} \quad 11 \le N,\\
+  &\text{(C2)} \quad p + c + \Bigl(\frac{N+1}{2} + 4\Bigr) \le (M - 1)(N - 2),\\
+  &\text{(C3)} \quad 2c + 3 + \Bigl(\frac{N+1}{2} + 4\Bigr) \le (M - 1)(N - 2),\\
+  &\text{(C4)} \quad (p - 1) + \Bigl\lfloor \frac{\frac{M-1}{2}(N+1) + \lfloor ((pN-1)/2 + p)/p \rfloor}{p - 1} \Bigr\rfloor
+    + c_W + \Bigl(\frac{N+1}{2} + 4\Bigr) \\
+  &\qquad\qquad \le \Bigl(k - \frac{M-1}{2} - 1\Bigr)(N - 2).
+\end{aligned}
+\end{equation}
+
+\begin{proposition}[Complete algebraic resolution of the supply inequalities]\label{prop:holes-numeric}
+Let $p \neq q$ be odd primes and $a, b \ge 2$ with $q^b < p^a$ and $p^a q^b \notin \EXCH$.
+Then $\mathsf{HC}(p, q, p^{a-1}, q^{b-1})$ holds, and consequently $T_{p^a q^b}$ carries an inductive invariant $\mathcal{I}(p^a q^b)$.
+\end{proposition}
+
+\begin{proof}
+Set $N = p^{a-1} \ge p$ and $M = q^{b-1} \ge q$ (both odd).
+Clearing denominators in~\eqref{eq:holes-cond} using the elementary floor bounds
+\begin{gather*}
+  2p \lfloor L / (q p^2) \rfloor \le NM, \qquad
+  2p \lfloor L / p^2 \rfloor \le q M N, \\
+  2\Bigl(\frac{M-1}{2}(N+1) + \Bigl\lfloor \frac{(pN-1)/2 + p}{p} \Bigr\rfloor\Bigr) \le M(N+1),
+\end{gather*}
+and $2(k - (M-1)/2) = (q - 1)M$, we see that $\mathsf{HC}(p, q, N, M)$ is implied by $N \ge 11$ together with the three polynomial inequalities:
+\begin{align}
+  2p^2 + NM + p(N + 11) &\le 2p(M - 1)(N - 2), \label{eq:alg2}\\
+  2NM + p(N + 19) &\le 2p(M - 1)(N - 2), \label{eq:alg3}\\
+  \begin{split}
+    2p(p-1)^2 + pM(N+1) &+ (p-1)(qMN + 2p) + p(p-1)(N+9) \\
+    &\le p(p-1)\bigl((q-1)M - 2\bigr)(N - 2).
+  \end{split} \label{eq:alg4}
+\end{align}
+We verify~\eqref{eq:alg2}--\eqref{eq:alg4} (or $\mathsf{HC}$ directly) by splitting on the odd integer $M \ge 3$:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \emph{Case $M = 3$ ($q = 3, b = 2, Q = 9$, $p \ge 5$).}
+  If $a = 2$ and $p < 29$, then $p \in \{5, 7, 11, 13, 17, 19, 23\}$ all satisfy $9 p^2 \in \EXCH$.
+  If $(p, a) = (29, 2)$ ($n = 7569$), then~\eqref{eq:alg4} misses by a floor-rounding unit, but evaluating~\eqref{eq:holes-cond} directly gives $N = 29 \ge 11$, $c = 2$, $c_W = 5$, $k = 4$, and $(31+19 \le 54,\; 26 \le 54,\; 28 + 1 + 5 + 19 = 53 \le 54)$, so $\mathsf{HC}(29, 3, 29, 3)$ holds directly.
+  In all remaining subcases---either $p \ge 31$ ($N \ge p$), or $a \ge 3$ with $p \ge 7$ ($N \ge p^2$), or $p = 5$ with $a \ge 4$ ($N \ge 125$, since $5^2 \cdot 9 = 225, 5^3 \cdot 9 = 1125 \in \EXCH$)---inequalities~\eqref{eq:alg2}--\eqref{eq:alg4} hold directly (e.g., for $p \ge 31$, the difference of~\eqref{eq:alg4} is at least $(p-1)\bigl((p-31)p + (N-p)p\bigr) > 0$).
+\item \emph{Case $M = 5$ ($q = 5, b = 2, Q = 25$).}
+  Excluding $p = 3, a \in \{3, 4\}$ ($675, 2025 \in \EXCH$) and $a = 2, p \in \{7, 11, 13\}$ ($1225, 3025, 4225 \in \EXCH$) leaves $p \ge 17$ ($N \ge p$), $p \ge 7$ with $a \ge 3$ ($N \ge p^2$), or $p = 3$ with $a \ge 5$ ($N \ge 81$).
+  In all three regimes,~\eqref{eq:alg2}--\eqref{eq:alg4} hold directly.
+\item \emph{Case $M = 7$ ($q = 7, b = 2, Q = 49$).}
+  Since $P > 49$ and $11^2 \cdot 49 = 5929 \in \EXCH$, we have $p \ge 13$ ($N \ge p$), $p \ge 5$ with $a \ge 3$ ($N \ge p^2$), or $p = 3$ with $a \ge 4$ ($N \ge 27$); again~\eqref{eq:alg2}--\eqref{eq:alg4} hold directly.
+\item \emph{Case $M \ge 9$ ($Q = qM \ge 27$).}
+  First, $N \ge 11$: indeed $N \in \{3, 5\}$ gives $P \le 25 < 27 \le Q$; $N = 9$ forces $p = 3, P = 27 \le Q$; and $N = 7$ forces $p = 7, P = 49$, whence $Q < 49$ with $M \ge 9$ forces $q = 3, b = 3, Q = 27$ ($49 \cdot 27 = 1323 \in \EXCH$).
+  For~\eqref{eq:alg2}, using $p^2 \le pN$ gives $\mathrm{RHS} - \mathrm{LHS} \ge (p-1)MN + p\bigl((M-5)(N-4) - 27\bigr) \ge p(4 \cdot 7 - 27) > 0$.
+  For~\eqref{eq:alg3}, $\mathrm{RHS} - \mathrm{LHS} \ge (p-2)MN + p\bigl((M-3)(N-4) - 27\bigr) > 0$.
+  For~\eqref{eq:alg4}, observe that the coefficient of $qM$ in $\mathrm{RHS} - \mathrm{LHS}$ is $(p-1)\bigl((p-1)N - 2p\bigr) \ge 0$ (since $p \ge 3$ and $N \ge p$), so $\mathrm{RHS} - \mathrm{LHS}$ is increasing in $q$.
+  Since $p \neq q$, either $p \ge 5$ (and $q \ge 3$) or $p = 3$ (and $q \ge 5$).
+  When $p \ge 5$ and $q \ge 3$, substituting $q = 3$, $p(N+1) \le 2(p-1)N$, and $2p(p-1) \le 2pN$ yields
+  \[
+    \mathrm{RHS} - \mathrm{LHS} \;\ge\; (p-1)\bigl((p-5)MN + p(MN - 4M - 5N - 7)\bigr) \;>\; 0;
+  \]
+  when $p = 3$ and $q \ge 5$, substituting $q = 5$ gives $\mathrm{RHS} - \mathrm{LHS} \ge 11(M-5)(N-5) + 4M + 37N - 341 > 0$.
+\end{itemize}
+In every case, Lemma~\ref{lem:two-res} tiles all $p - 1$ classes disjointly from $\mathcal{D}'$ and from $\Res = \{a_1, a_2, s_1, s_2\}$, producing a complete block decomposition of $T_{p^a q^b}$ carrying $\mathcal{I}(p^a q^b)$.
+\end{proof}
+
+% ============================================================================
+\section{Unified Assembly, Global Induction, and Finite Certificates}\label{sec:assembly}
+% ============================================================================
+
+We now combine Sections~\ref{sec:prelim}--\ref{sec:bases} to prove Theorem~\ref{thm:main} in full generality.
+Before stating the global induction, we collect the finite set of explicit base certificates needed below the algebraic thresholds.
+
+\subsection{Summary of Finite Base Certificates}
+
+Every infinite family in Sections~\ref{sec:mblock}--\ref{sec:bases} works above an explicit small threshold.
+Below those thresholds, we verify a finite list of $38$ explicit block decompositions (each carrying an inductive invariant $\mathcal{I}(n)$ with a free anchor pair and a free spare $< 11$, or its square-free counterpart), plus $4$ derived small-modulus introductions applied directly to four of those seeds:
+modulus-$7$ introductions on $\mathcal{D}(45)$ (anchor $7$, class spare $1$), $\mathcal{D}(75)$ (anchor $1$, class spare $4$), and $\mathcal{D}(375)$ (anchor $1$, class spare $4$) yielding $\mathcal{I}(315)$, $\mathcal{I}(525)$, and $\mathcal{I}(2625)$, together with a modulus-$5$ introduction on $\mathcal{D}(147)$ (anchor $1$, class spare $8$, fourth free row $4$) yielding $\mathcal{I}(735)$.
+Table~\ref{tab:seeds} summarizes all $38$ certificates by family; full explicit block tables are archived in the companion repository rather than printed inline.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcl>{\raggedright\arraybackslash}p{6.7cm}@{}}
+\toprule
+Family & Count & Max $n$ & Exact orders covered \\
+\midrule
+Hole-closing $\EXCH$ ($p^a q^b$, $a,b \ge 2$) & 15 & 5929 &
+  $225$, $441$, $675$, $1089$, $1125$, $1225$, $1323$, $1521$, $2025$, $2601$, $3025$, $3249$, $4225$, $4761$, $5929$ \\
+Bridge $W(3; p^a)$ exceptions & 3 & 375 &
+  \mbox{$75 = 3 \cdot 5^2$}, \mbox{$147 = 3 \cdot 7^2$}, \mbox{$375 = 3 \cdot 5^3$} \\
+Bridge $W(5; p^a)$ exceptions & 5 & 1215 &
+  \mbox{$45 = 5 \cdot 3^2$}, \mbox{$135 = 5 \cdot 3^3$}, \mbox{$245 = 5 \cdot 7^2$}, \mbox{$405 = 5 \cdot 3^4$}, \mbox{$1215 = 5 \cdot 3^5$} \\
+Bridge $W(7; 3^a)$ exceptions & 3 & 567 &
+  \mbox{$63 = 7 \cdot 3^2$}, \mbox{$189 = 7 \cdot 3^3$}, \mbox{$567 = 7 \cdot 3^4$} \\
+Small $9q$ ($11 \le q \le 19$) & 4 & 171 &
+  \mbox{$99 = 9 \cdot 11$}, \mbox{$117 = 9 \cdot 13$}, \mbox{$153 = 9 \cdot 17$}, \mbox{$171 = 9 \cdot 19$} \\
+\midrule
+\emph{Subtotal (non-square-free bases)} & \emph{30} & \emph{5929} &
+  \emph{Verified via $O(M\log M)$ kernel checker} \\
+\midrule
+Square-free base tables & 8 & 273 &
+  $35, 39, 69, 105, 165, 195, 231, 273$ \\
+\midrule
+\textbf{Total explicit block tables} & \textbf{38} & \textbf{5929} &
+  Plus $4$ derived introductions on seeds: \mbox{$315 = 7 \cdot 45$}, \mbox{$525 = 7 \cdot 75$}, \mbox{$735 = 5 \cdot 147$}, \mbox{$2625 = 7 \cdot 375$} \\
+\bottomrule
+\end{tabular}
+\caption{Complete inventory of finite base certificates required below the algebraic thresholds of Sections~\ref{sec:bases}--\ref{sec:assembly}.}
+\label{tab:seeds}
+\end{table}
+
+\subsection{Proof of \texorpdfstring{Theorem~\ref{thm:main}}{Theorem 1.1}}
+
+We now assemble the necessity propositions, the three base families, the finite certificates in Table~\ref{tab:seeds}, and the single-step introduction engine into the proof of the main classification theorem.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Necessity is established by Propositions~\ref{prop:nonexist-pp}, \ref{prop:nonexist-15}, and~\ref{prop:nonexist-21}.
+
+For sufficiency, let $n \ge 3$ be an odd integer that is not a proper prime power and satisfies $n \notin \{15, 21\}$.
+If $n = p$ is prime, the empty block decomposition $\mathcal{D}(p)$ yields a cyclic Hamilton cycle decomposition by Proposition~\ref{prop:assembly}.
+For $n = 33$, we use the explicit decomposition into the $11$-block and the $3$-block $\{11, 2, 5\}$ (which has $\gcd(18, 33) = 3$).
+For all other odd composite $n \notin \{15, 21, 33\}$ that are not prime powers, we show that $T_n$ carries an inductive invariant $\mathcal{I}(n)$ (from which Proposition~\ref{prop:assembly} immediately yields a cyclic Hamilton cycle decomposition).
+
+\smallskip
+\noindent\textbf{Step 1: Two-prime non-square-free bases $p^a q^b$ ($a \ge 2$ or $b \ge 2$).}
+If both $a, b \ge 2$, then $T_{p^a q^b}$ carries $\mathcal{I}(p^a q^b)$ by Proposition~\ref{prop:holes-numeric} (outside $\EXCH$) and Table~\ref{tab:seeds} (on $\EXCH$).
+If one exponent equals $1$, say $n = p^a q$ with $a \ge 2$:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item $q = 3$: Proposition~\ref{prop:bridge}(i) (outside $\{75, 147, 375\}$) and Table~\ref{tab:seeds};
+\item $q = 5$: Proposition~\ref{prop:bridge}(ii) (outside $\{45, 135, 245, 405, 1215\}$) and Table~\ref{tab:seeds};
+\item $q = 7, p = 3$: Proposition~\ref{prop:bridge}(iii) ($a \ge 5$) and Table~\ref{tab:seeds} ($a \in \{2, 3, 4\}$);
+\item $p = 3, a = 2, q \ge 11$: Proposition~\ref{prop:nine} ($q \ge 23$) and Table~\ref{tab:seeds} ($11 \le q \le 19$);
+\item all remaining cases ($q \ge 7$ and $p^a \ge 25$): apply Theorem~\ref{thm:persist} with $P = p^a \ge 25$ directly onto the empty prime base $\mathcal{I}(q)$ (which has anchor $((q-1)/2, 1)$ and spare $2 < 11$).
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Step 2: Square-free composite orders $n \notin \{15, 21, 33\}$.}
+Factor $n = s \cdot t$ where $s = \gcd(n, 105) \in \{1, 3, 5, 7, 15, 21, 35, 105\}$ and every prime factor of $t$ is at least $11$.
+In each of the eight cases, we start from a base divisor $m_0 \mid n$ carrying an inductive invariant with prime-safe spares, and then introduce the remaining primes of $t$ (all $\ge 11$) one by one via Theorem~\ref{thm:persist}:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+\item $s = 1$ or $s = 7$: start from the prime base $\mathcal{I}(q)$ ($q = \min\mathrm{Fac}(t) \ge 11$, or $q = 7$).
+\item $s = 3$: since $n \neq 3, 33$, $t$ has a prime factor $q \ge 13$.
+  For $q \ge 17$, the closed-form $T_{3q}$ block decomposition (a single $\mathcal{W}_3$-lifted $q$-block paired with the $3$-block $\{q, q \bmod 3, (q \bmod 3) + 3\}$) leaves all small units below $(q-3)/2$ free except $\{q \bmod 3,\, (q \bmod 3) + 3\}$ (from the $3$-block) and possibly $(q \bmod 3) + 6$ (from the unique non-$3$-multiple lift of the $q$-block that can fall in this range).
+  This directly supplies anchor $(10, 20)$ and spare $3 - (q \bmod 3) < 11$ for all $q \ge 89$, while for the $17$ primes $17 \le q \le 83$ the same closed-form $T_{3q}$ decomposition is reused with an explicit check of anchor/spare existence (requiring no extra block tables beyond Table~\ref{tab:seeds}, which supplies $39 = 3 \cdot 13$).
+\item $s = 5$: pick $q \mid t$ ($q \ge 11$); applying modulus-$5$ introduction onto $\mathcal{D}(q)$ (using a class-$4$ spare mod $5$ in $[2, (q-1)/2]$) yields $\mathcal{I}(5q)$.
+\item $s = 15$ or $s = 21$: pick $q \mid t$ ($q \ge 11$); applying modulus-$5$ or modulus-$7$ introduction onto the same closed-form $\mathcal{D}(3q)$ decomposition (using a free class spare in $[15, 29]$ or $[21, 41]$ for $q \ge 89$, an explicit class-spare check on the same closed-form $\mathcal{D}(3q)$ for $17 \le q \le 83$, and the finite base tables $69, 165, 195, 231, 273$ in Table~\ref{tab:seeds} for $q \in \{11, 13\}$ and $21 \cdot 23$) yields $\mathcal{I}(15q)$ and $\mathcal{I}(21q)$.
+\item $s = 35$ or $s = 105$: start from the seeds $\mathcal{I}(35)$ or $\mathcal{I}(105)$ in Table~\ref{tab:seeds}.
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Step 3: General non-square-free odd orders via strong induction.}
+We proceed by strong induction on odd $n$ that is neither square-free nor a prime power.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=2pt]
+\item \emph{Case A: $n$ has a prime factor $r \ge 11$.}
+  Write $n = r^e m$ with $e \ge 1$, $r \nmid m$, and $m > 1$ odd.
+  \begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $m$ is a prime power, then $n$ has two prime factors and is not square-free, handled by Step~1.
+  \item If $m$ is neither square-free nor a prime power, then $m < n$ gives $\mathcal{I}(m)$ by induction, and Theorem~\ref{thm:persist} introduces $r^e \ge 11$ to give $\mathcal{I}(n)$.
+  \item If $m$ is square-free (hence $e \ge 2$ since $n$ is not square-free):
+    for $m \notin \{15, 21, 33\}$, Step~2 gives $\mathcal{I}(m)$ (whose spares are prime-safe for all $r \ge 11$, hence safe for $r^e$), and Theorem~\ref{thm:persist} yields $\mathcal{I}(n)$;
+    for $m = 15$ or $m = 21$, note $r \ge 11$ and $e \ge 2$ imply $3 r^e \ge 363$ and $3 r^e \notin \{75, 147, 375\}$, so Proposition~\ref{prop:bridge}(i) directly gives $\mathcal{I}(15 r^e)$ and $\mathcal{I}(21 r^e)$;
+    for $m = 33$, we have $11 \nmid 3 r^e$, so Step~1 gives $\mathcal{I}(3 r^e)$ and Theorem~\ref{thm:persist} introduces $11$ to give $\mathcal{I}(33 r^e)$.
+  \end{itemize}
+\item \emph{Case B: every prime factor of $n$ lies in $\{3, 5, 7\}$.}
+  Write $n = 3^a 5^b 7^c$.
+  If any of $a, b, c$ is $0$, Step~1 applies directly; hence assume $a, b, c \ge 1$ with $\max(a, b, c) \ge 2$.
+  \begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $c \ge 2$ ($7^c \ge 49$): when $(a, b) = (1, 1)$, we have $n = 735$ (for $c = 2$, Table~\ref{tab:seeds}) or $n = 15 \cdot 7^c$ ($c \ge 3$, Proposition~\ref{prop:bridge}(i)); otherwise $3^a 5^b$ is non-square-free, so Step~1 gives $\mathcal{I}(3^a 5^b)$ and Theorem~\ref{thm:persist} introduces $7^c \ge 49$.
+  \item If $c = 1$ and $b \ge 2$ ($5^b \ge 25$): when $a = 1$, we have $n \in \{525, 2625\}$ ($b \in \{2, 3\}$, Table~\ref{tab:seeds}) or $n = 21 \cdot 5^b$ ($b \ge 4$, Proposition~\ref{prop:bridge}(i)); otherwise $a \ge 2$, so Step~1 gives $\mathcal{I}(3^a \cdot 7)$ and Theorem~\ref{thm:persist} introduces $5^b \ge 25$.
+  \item If $c = b = 1$ and $a \ge 2$: for $a = 2$, $n = 315$ is in Table~\ref{tab:seeds}; for $a \ge 3$ ($3^a \ge 27$), Theorem~\ref{thm:persist} introduces $3^a \ge 27$ directly onto the seed $\mathcal{I}(35)$ (Table~\ref{tab:seeds}).
+  \end{itemize}
+\end{enumerate}
+This exhausts all odd integers $n \ge 3$ and completes the proof of Theorem~\ref{thm:main}.
+\end{proof}
+
+% ============================================================================
+\section{Formal Verification in Lean~4}\label{sec:formal}
+% ============================================================================
+
+Every theorem, lemma, arithmetic inequality, and finite certificate in this paper has been formally verified in Lean~4 (toolchain \texttt{v4.36.0} with Mathlib4 \texttt{v4.36.0}).
+The top-level verified declaration in \texttt{AutoMath/OpenDiscovery/AllOdd/AllOdd.lean} has the signature:
+\begin{quote}\small\ttfamily
+theorem AutoMath.OpenDiscovery.AllOdd.cyclic\_ham\_decomp\_odd\_iff\\
+\hspace*{1.2em}(n : $\N$) (hodd : Odd n) (hn : 3 $\le$ n) :\\
+\hspace*{1.2em}($\exists$ F, IsCyclicHamDecomp n F) $\leftrightarrow$\\
+\hspace*{2.4em}($\neg\,\exists$ p k, p.Prime $\wedge$ 2 $\le$ k $\wedge$ n = p \^{} k) $\wedge$ n $\neq$ 15 $\wedge$ n $\neq$ 21
+\end{quote}
+The formalization is organized into a core odd-order library \texttt{AllOdd/} comprising \textbf{33 modules and 12,128 lines of Lean}.
+Including its reused dependencies---\textbf{9 modules (6,104 lines)} in \texttt{SquareFree/} supplying the zig-zag templates, $\mathcal{W}_3$ walk, and square-free bases, together with \textbf{4 root modules (1,429 lines)} in \texttt{OpenDiscovery/} supplying the problem statement, necessity proofs, and the $T_{3q}$ construction---the complete transitive import closure of \texttt{AllOdd.lean} totals \textbf{46 modules and 19,661 lines} (out of 49 files / 21,276 lines in the full repository).
+Table~\ref{tab:lean-map} records the exact correspondence between the results of this paper and the verified Lean~4 declarations.
+
+\begin{table}[t]
 \centering
 \footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{6.6cm}@{}}
 \toprule
-Lean Module & Lines & Formalized Results \\
+Paper Result & Lean~4 Module & Declaration Name \\
 \midrule
-\texttt{Statement.lean} & 70 & \texttt{IsArc}, \texttt{IsHamCycle}, \texttt{IsCyclicHamDecomp}, \texttt{TargetProp}, \texttt{hypotheses\_nonvacuous} \\
-\texttt{Solution.lean} & 151 & \texttt{target\_proof} (Theorem~\ref{thm:nonexist}(i): $T_{p^k}$), \texttt{not\_all\_odd\_orders} \\
-\texttt{Sporadic.lean} & 423 & \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{no\_cyclic\_ham\_decomp\_21} (Theorem~\ref{thm:nonexist}(ii)--(iii)) \\
-\texttt{Constructive.lean} & 785 & \texttt{Block.block\_orbit\_lemma}, \texttt{exists\_decomp\_of\_blocks}, \texttt{exists\_cyclic\_ham\_decomp\_three\_mul} (Prop.~\ref{prop:3q}) \\
-\texttt{Constructive5.lean} & 422 & \texttt{exists\_cyclic\_ham\_decomp\_five\_mul} (Prop.~\ref{prop:5q}: $T_{5q}$, $q \ge 7$) \\
-\texttt{ConstructivePQ.lean} & 1,032 & \texttt{exists\_cyclic\_ham\_decomp\_prime\_mul} (Prop.~\ref{prop:pq}: $T_{pq}$, $7 \le p < q$) \\
-\texttt{Main.lean} & 161 & \texttt{cyclic\_ham\_decomp\_three\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_five\_mul\_iff}, \texttt{cyclic\_ham\_decomp\_semiprime\_iff} (Thm.~\ref{thm:semiprime}), \texttt{min\_composite\_order\_33} (Thm.~\ref{thm:min33}) \\
+Theorem~\ref{thm:main} (Main Classification) & \texttt{AllOdd/AllOdd.lean} & \texttt{cyclic\_ham\_decomp\_odd\_iff} \\
+Proposition~\ref{prop:nonexist-pp} (Prime powers) & \texttt{Solution.lean} & \texttt{target\_proof} \\
+Propositions~\ref{prop:nonexist-15}--\ref{prop:nonexist-21} ($T_{15}, T_{21}$) & \texttt{Sporadic.lean} & \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{\_21} \\
+Lemma~\ref{lem:counting} (Modular counting) & \texttt{AllOdd/LiftsP.lean} & \texttt{L1'\_fwd\_pow}, \texttt{L1''\_fwd\_pow} \\
+Theorem~\ref{thm:mblock} (Six-template $M$-block) & \texttt{AllOdd/MBlockP.lean} & \texttt{exists\_mBlockP\_of\_odd\_ge\_11} \\
+Proposition~\ref{prop:mblock-small} ($P \in \{5,7,9\}$) & \texttt{AllOdd/MBlockP.lean} & \texttt{exists\_mBlockP\_five}, \texttt{\_seven}, \texttt{\_nine} \\
+Theorem~\ref{thm:intro-engine} (Introduction engine) & \texttt{AllOdd/SelBuild.lean} & \texttt{introP\_unconditional} \\
+Theorem~\ref{thm:persist} (Persistence) & \texttt{AllOdd/SelBuild.lean} & \texttt{introP\_invP} \\
+Lemma~\ref{lem:zone} (Protected zones) & \texttt{AllOdd/ZoneW.lean} & \texttt{zone\_three\_ge\_83}, \texttt{zone\_five}, \texttt{zone\_seven} \\
+Proposition~\ref{prop:bridge} ($W(q;P)$ \& $15/21\, p^a$) & \texttt{AllOdd/WBase.lean}, \texttt{Intro57.lean} & \texttt{W\_three}, \texttt{W\_five}, \texttt{W\_seven}, \texttt{invP\_fifteen}, \texttt{invP\_twentyone} \\
+Proposition~\ref{prop:nine} ($9q$, $q \ge 23$) & \texttt{AllOdd/NineBase.lean} & \texttt{pbase\_nine\_ge\_23} \\
+Proposition~\ref{prop:holes-numeric} ($p^a q^b \notin \EXCH$) & \texttt{AllOdd/HolesClose.lean} & \texttt{holes\_numeric}, \texttt{pbase\_holes} \\
+Table~\ref{tab:seeds} (Finite base certificates) & \texttt{AllOdd/SeedCheck.lean}, \texttt{Seeds*.lean} & \texttt{seedOK\_of\_seedB}, \texttt{seedBase\_*}, \texttt{invP\_*} \\
+Global induction & \texttt{AllOdd/Dispatch.lean} & \texttt{invP\_main}, \texttt{classify\_of\_bases} \\
 \bottomrule
 \end{tabular}
-\caption{Exact correspondence between the theorems of this paper and the Lean~4 modules in \texttt{AutoMath.OpenDiscovery} (3,044 lines total).}
+\caption{Exact correspondence between the mathematical results in this paper and the verified Lean~4 declarations in namespace \texttt{AutoMath.OpenDiscovery} (core \texttt{AllOdd/}: 33 modules, 12,128 LOC; full transitive closure: 46 modules, 19,661 LOC).}
 \label{tab:lean-map}
 \end{table}
 
-\subsection{Kernel Integrity and Non-Vacuity}
+\subsection*{Kernel Integrity and Certificate Verification}
 
-The entire formalization contains zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations.
-Executing \texttt{\#print axioms} on all eleven top-level theorems in \texttt{AutoMath.OpenDiscovery} (namely \texttt{hypotheses\_nonvacuous}, \texttt{target\_proof}, \texttt{no\_cyclic\_ham\_decomp\_15}, \texttt{no\_cyclic\_ham\_decomp\_21}, the three constructive existence theorems, the three \texttt{\_iff} classifications, and \texttt{min\_composite\_order\_33}; full log in \texttt{AUDIT.md}) confirms that every declaration depends exclusively on Lean's three standard foundational axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-Moreover, \texttt{hypotheses\_nonvacuous} formally witnesses both satisfiability of the hypotheses of Theorem~\ref{thm:nonexist}(i) ($p = 3, k = 2$) and non-vacuity of \texttt{IsCyclicHamDecomp} ($T_3$ decomposed by $\{x \mapsto x + 1\}$).
+Static and kernel audits confirm that the entire formalization contains zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or custom \texttt{axiom} declarations.
+In particular, all $30$ non-square-free finite seed tables up to $n = 5929$ are verified strictly inside the Lean~4 kernel without trusting an external compiler: \texttt{SeedCheck.lean} implements a fuel-bounded merge sort (\texttt{sortF}, $O(M \log M)$) and a single-pass linear coverage scan (\texttt{covB}, $O(H + M)$), proves soundness (\texttt{seedOK\_of\_seedB}), and evaluates the Boolean checker \texttt{seedB} by kernel reduction (\texttt{decide +kernel}).
+Running \texttt{\#print axioms} on the main theorem
+\begin{center}
+  \texttt{AutoMath.OpenDiscovery.AllOdd.cyclic\_ham\_decomp\_odd\_iff}
+\end{center}
+confirms that it depends exclusively on Lean's three standard foundational axioms:
+\[
+  \texttt{[propext,\; Classical.choice,\; Quot.sound]}.
+\]
+The complete Lean~4 source tree and verification scripts are archived publicly at \url{https://github.com/HABAI182/lean4-combinatorics} (release \texttt{v2.0.0}); the permanent Zenodo Concept DOI is \href{https://doi.org/10.5281/zenodo.25159876}{\nolinkurl{10.5281/zenodo.25159876}}.
 
-% ============================================================================
-\section{Concluding Remarks and Open Problems}\label{sec:concluding}
-% ============================================================================
+\subsection*{AI-Assistance and Verification Disclosure}
 
-With Theorem~\ref{thm:semiprime} settling all odd semiprimes $n = pq$, the natural next step toward Problem~1.2 of~\cite{LiaoPengLiMa2026} is the general odd composite conjecture:
+Large language model tools (Claude and Gemini) were used during exploratory computational search for block-orbit patterns and to assist with Lean~4 formalization and proof engineering.
+All mathematical arguments, structural simplifications, bibliographic checks, and manuscript exposition were independently reviewed and verified by the author, and the entire classification theorem is independently machine-checked by the Lean~4 kernel using only standard foundational axioms.
 
-\begin{remark}[General odd composite conjecture]
-In light of Buratti and Del~Fra's theorem for undirected $K_n$~\cite{BurattiDelFra2004} together with Theorems~\ref{thm:semiprime}--\ref{thm:min33}, it is natural to ask whether an odd integer $n \ge 3$ admits a cyclic Hamilton cycle decomposition of $T_n$ if and only if $n$ is not a proper prime power $p^k$ ($k \ge 2$) and $n \notin \{15, 21\}$.
-The smallest unresolved composite orders are those with three prime factors (counted with multiplicity): $p^2 q$ orders starting at $n = 45 = 3^2 \cdot 5$, $n = 63 = 3^2 \cdot 7$, $n = 75 = 3 \cdot 5^2$, and square-free three-prime products starting at $n = 105 = 3 \cdot 5 \cdot 7$.
-Determining whether the double-$T_3$ block-orbit method generalizes to $p^2 q$ and $pqr$—or whether additional sporadic obstructions occur at small multiples of $p^2$—remains an inviting problem for future work.
-\end{remark}
-
-\section*{Acknowledgements and AI-Assistance Disclosure}
-
-The author acknowledges the use of large language model tools (Claude and Gemini) during exploratory computational search for block-orbit patterns and during the drafting and debugging of the Lean~4 formalization.
-All mathematical arguments, proof simplifications, literature verifications, and manuscript text were independently reviewed and verified by the author, and all formal results in Theorems~\ref{thm:semiprime}--\ref{thm:min33} are independently machine-checked by the Lean~4 proof kernel without non-standard axioms.
-
-\begin{thebibliography}{9}
-
-\bibitem{Alspach2008}
-B.~Alspach,
-\emph{The wonderful Walecki construction},
-Bull.\ Inst.\ Combin.\ Appl.\ \textbf{52} (2008), 7--20.
-
-\bibitem{BurattiDelFra2004}
-M.~Buratti and A.~Del~Fra,
-\emph{Cyclic Hamiltonian cycle systems of the complete graph},
-Discrete Math.\ \textbf{279} (2004), no.~1--3, 107--119.
-\href{https://doi.org/10.1016/S0012-365X(03)00267-X}{doi:10.1016/S0012-365X(03)00267-X}.
-
-\bibitem{JordonMorris2009}
-H.~Jordon and J.~Morris,
-\emph{Directed cyclic Hamiltonian cycle systems of the complete symmetric digraph},
-Discrete Math.\ \textbf{309} (2009), no.~4, 784--796.
-
-\bibitem{KuhnOsthus2013}
-D.~K\"uhn and D.~Osthus,
-\emph{Hamilton decompositions of regular expanders: a proof of Kelly's conjecture for large tournaments},
-Adv.\ Math.\ \textbf{237} (2013), 62--146.
-
-\bibitem{LiaoPengLiMa2026}
-H.~Liao, Y.~Peng, G.~Li, and Y.~Ma,
-\emph{Cyclic Hamilton cycle decompositions of carousel tournaments of order $pq$},
-preprint (5 October 2026),
-\href{https://arxiv.org/abs/2610.07102}{arXiv:2610.07102}.
-
-\bibitem{Tillson1980}
-T.~W.~Tillson,
-\emph{A Hamiltonian decomposition of $K_{2m}^*$, $2m \ge 8$},
-J.\ Combin.\ Theory Ser.\ B \textbf{29} (1980), 68--74.
-
-\end{thebibliography}
+\bibliographystyle{amsplain}
+\bibliography{refs}
 
 \end{document}

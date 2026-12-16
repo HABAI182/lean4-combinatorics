@@ -1,119 +1,85 @@
-# Cyclic Hamilton Cycle Decompositions of Carousel Tournaments (Lean 4 Formalization)
+# Cyclic Hamilton Cycle Decompositions of Carousel Tournaments (Lean 4)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25159877.svg)](https://doi.org/10.5281/zenodo.25159877)
-[![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-informational.svg)](https://lean-lang.org/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25159876.svg)](https://doi.org/10.5281/zenodo.25159876)
+[![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://lean-lang.org/)
+[![Mathlib4](https://img.shields.io/badge/Mathlib4-v4.36.0-blue)](https://github.com/leanprover-community/mathlib4)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**100% self-contained**, kernel-verified Lean 4 (`v4.36.0` + Mathlib4) formalization and companion manuscript ([`paper/main.tex`](paper/main.tex)) completely classifying cyclic Hamilton cycle decompositions of **carousel tournaments** $T_n = \mathrm{Cay}(\mathbb{Z}_n, \{1, 2, \dots, (n-1)/2\})$ for **all odd prime powers** and **all odd semiprimes** $n = pq$, without relying on primitive roots, matching theory, or any unrefereed external preprint.
+Complete, self-contained **Lean 4** formalization and companion research paper (`paper/main.pdf`) resolving Problem 1.2 of Liao, Peng, Li, and Ma (`arXiv:2610.07102`, 2026): the complete classification of cyclic Hamilton cycle decompositions of carousel tournaments $T_n$ for **all odd orders $n \ge 3$**.
 
-Every theorem compiles with **zero `sorry`**, **zero `native_decide`**, **zero custom axioms**, **zero code/linter warnings**, and depends exclusively on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). See [`AUDIT.md`](AUDIT.md) for the complete verification log.
-
----
-
-## Main Mathematical Results (100% Self-Contained in Lean 4)
-
-| Theorem | Lean 4 Declaration | Statement |
-| --- | --- | --- |
-| **Complete Odd Semiprime Classification** | `cyclic_ham_decomp_semiprime_iff` | For any odd primes $p, q$, $T_{pq}$ admits a cyclic Hamilton cycle decomposition $\iff p \neq q \wedge pq \neq 15 \wedge pq \neq 21$. |
-| **Odd Prime Powers** | `target_proof` | For every odd prime $p$ and $k \ge 2$, $T_{p^k}$ admits **no** cyclic Hamilton cycle decomposition. |
-| **Sporadic Exceptions** | `no_cyclic_ham_decomp_15`, `no_cyclic_ham_decomp_21` | Neither $T_{15}$ nor $T_{21}$ admits a cyclic Hamilton cycle decomposition. ($T_{21}$ separates directed $T_n$ from undirected $K_{21}$, which Buratti & Del Fra 2004 proved *does* admit one.) |
-| **Boundary Families** | `cyclic_ham_decomp_three_mul_iff`, `cyclic_ham_decomp_five_mul_iff` | $T_{3q}$ exists $\iff q \ge 11$; $T_{5q}$ exists $\iff q \ge 7$. |
-| **Unified $7 \le p < q$** | `exists_cyclic_ham_decomp_prime_mul` | Elementary, primitive-root-free double zig-zag construction proving existence for all primes $7 \le p < q$. |
-| **Exact Minimum Composite Order** | `min_composite_order_33`, `exists_cyclic_ham_decomp_33` | Every odd composite $n \ge 3$ with a cyclic Hamilton cycle decomposition satisfies $n \ge 33$, and $T_{33}$ exists—shifting the minimum composite order from $21$ (undirected $K_n$) to **$33$**. |
-
-> **Relation to prior work**: Liao, Peng, Li, and Ma ([arXiv:2610.07102](https://arxiv.org/abs/2610.07102), 5 October 2026) proved existence for primes $7 \le p < q$ using primitive roots and Hall's bipartite matching theorem and left $p \in \{3, 5\}$ and general odd composites open. Our double zig-zag construction closes $p \in \{3, 5\}$, isolates the prime-power and $T_{15}, T_{21}$ obstructions, and independently provides a short, elementary, primitive-root-free proof of all $7 \le p < q$ inside Lean 4.
+- **Release**: `v2.0.0` (Zenodo Concept DOI: [10.5281/zenodo.25159876](https://doi.org/10.5281/zenodo.25159876))
+- **Author**: Bailian He, Zhejiang University (`hebailian@zju.edu.cn`)
+- **Repository**: <https://github.com/HABAI182/lean4-combinatorics>
 
 ---
 
-## Module Architecture (`AutoMath.OpenDiscovery`)
+## Main Theorem
 
-| File | Lines | Key Declarations |
-| --- | ---: | --- |
-| [`AutoMath/OpenDiscovery/Statement.lean`](AutoMath/OpenDiscovery/Statement.lean) | 70 | `IsArc`, `IsHamCycle`, `IsCyclicHamDecomp`, `TargetProp`, `hypotheses_nonvacuous` |
-| [`AutoMath/OpenDiscovery/Solution.lean`](AutoMath/OpenDiscovery/Solution.lean) | 151 | `target_proof` ($T_{p^k}$ non-existence), `not_all_odd_orders` |
-| [`AutoMath/OpenDiscovery/Sporadic.lean`](AutoMath/OpenDiscovery/Sporadic.lean) | 423 | `no_cyclic_ham_decomp_15`, `no_cyclic_ham_decomp_21` |
-| [`AutoMath/OpenDiscovery/Constructive.lean`](AutoMath/OpenDiscovery/Constructive.lean) | 785 | `Block`, `Block.block_orbit_lemma`, `exists_decomp_of_blocks`, `ThreeQ.T3`, `exists_cyclic_ham_decomp_three_mul`, `exists_cyclic_ham_decomp_33`, `exists_cyclic_ham_decomp_35` |
-| [`AutoMath/OpenDiscovery/Constructive5.lean`](AutoMath/OpenDiscovery/Constructive5.lean) | 422 | `FiveQ.G5`, `FiveQ.sArc`, `exists_cyclic_ham_decomp_five_mul` |
-| [`AutoMath/OpenDiscovery/ConstructivePQ.lean`](AutoMath/OpenDiscovery/ConstructivePQ.lean) | 1,032 | `PrimePQ.GL`, `PrimePQ.GS`, `exists_cyclic_ham_decomp_prime_mul` ($7 \le p < q$) |
-| [`AutoMath/OpenDiscovery/Main.lean`](AutoMath/OpenDiscovery/Main.lean) | 161 | `cyclic_ham_decomp_three_mul_iff`, `cyclic_ham_decomp_five_mul_iff`, `cyclic_ham_decomp_semiprime_iff`, `min_composite_order_33` |
-| **Total** | **3,044** | All 11 top-level theorems audited with `#print axioms` |
+For any odd integer $n \ge 3$, let $T_n = \mathrm{Cay}(\mathbb{Z}_n, \{1, 2, \dots, (n-1)/2\})$ be the regular carousel tournament on $\mathbb{Z}_n$.
 
-### Companion Manuscript & Verification Artifacts
+> **Theorem (`AutoMath.OpenDiscovery.AllOdd.cyclic_ham_decomp_odd_iff`).**
+> For every odd integer $n \ge 3$, $T_n$ admits a cyclic Hamilton cycle decomposition if and only if $n$ is not a proper prime power ($p^k$ with $p$ prime and $k \ge 2$) and $n \notin \{15, 21\}$:
+> ```lean
+> theorem AutoMath.OpenDiscovery.AllOdd.cyclic_ham_decomp_odd_iff
+>     (n : ℕ) (hodd : Odd n) (hn : 3 ≤ n) :
+>     (∃ F, IsCyclicHamDecomp n F) ↔
+>       (¬ ∃ p k, p.Prime ∧ 2 ≤ k ∧ n = p ^ k) ∧ n ≠ 15 ∧ n ≠ 21
+> ```
 
-- [`paper/main.tex`](paper/main.tex) — Self-contained combinatorics manuscript with clean, hand-verifiable proofs matching all seven Lean 4 modules 1-to-1.
-- [`paper/verify_formulas.py`](paper/verify_formulas.py) — Independent Python verifier checking all constructive formulas in `paper/main.tex` across all $T_{3q}$ ($11 \le q < 500$), $T_{5q}$ ($7 \le q < 500$), and $T_{pq}$ ($7 \le p < q < 150$).
-- [`paper/lit_check.md`](paper/lit_check.md) — Direct fact-check against the TeX source of `arXiv:2610.07102` and Buratti & Del Fra (2004).
-- [`AUDIT.md`](AUDIT.md) — Exact toolchain versions, SHA-256 hashes, forbidden-token scan, and raw `#print axioms` output.
+Compared with Buratti & Del Fra (*Discrete Math.* 279, 2004) for undirected $K_n$ and Jordon & Morris (*Discrete Math.* 309, 2009) for the complete symmetric digraph $K_n^*$ on odd orders, the carousel tournament orientation introduces exactly one additional exception, $n = 21$, raising the smallest composite order from $21$ to $33$.
 
 ---
 
-## Reproducible Verification
+## Repository Layout & Codebase Size
 
+| Component | Modules | Lines of Lean | Role |
+|---|---:|---:|---|
+| `AutoMath/OpenDiscovery/AllOdd/` | 33 | 12,128 | Core odd-order classification: six-template $M$-block for arbitrary odd $P \ge 11$, single-step prime-power introduction engine & invariant persistence, $W(q;P)$ bridges, $9q$ base ($q \ge 23$), $p^a q^b$ hole-closing, $O(M\log M)$ kernel seed checker (`SeedCheck.lean`), 30 non-square-free finite certificates up to $n = 5929$, global induction (`Dispatch.lean`), and top-level theorem (`AllOdd.lean`). |
+| `AutoMath/OpenDiscovery/SquareFree/` | 9 | 6,104 | Reused zig-zag templates, $\mathcal{W}_3$ walk, uniform copies, square-free base certificates (8 tables up to $n = 273$), and square-free induction. |
+| `AutoMath/OpenDiscovery/` (root dependencies) | 4 | 1,429 | Problem definition (`Statement.lean`), prime-power non-existence (`Solution.lean`), $T_{15}/T_{21}$ non-existence (`Sporadic.lean`), and block-orbit assembly / $T_{3q}$ (`Constructive.lean`). |
+| **Transitive import closure of `AllOdd.lean`** | **46** | **19,661** | **Complete dependency closure of `cyclic_ham_decomp_odd_iff`.** |
+| Standalone `v1.0.0` semiprime modules (`Constructive5`, `ConstructivePQ`, `Main`) | 3 | 1,615 | Preserved standalone semiprime classification (`v1.0.0` compatibility). |
+| **Full Lean source tree** | **49** | **21,276** | All `.lean` files under `AutoMath/OpenDiscovery/`. |
+| `paper/` | — | — | Companion manuscript (`main.tex`, `refs.bib`, `main.bbl`, `main.pdf`, 24 pages). |
+
+---
+
+## Reproduction & Kernel Verification
+
+Requires [elan](https://github.com/leanprover/elan) (which automatically installs Lean `v4.36.0` from `lean-toolchain`).
+
+### 1. Fetch Mathlib cache and build the main theorem
 ```bash
-# 1. Fetch precompiled Mathlib4 cache (Lean v4.36.0)
 lake exe cache get
+lake build AutoMath.OpenDiscovery.AllOdd.AllOdd
+```
 
-# 2. Build all carousel tournament modules
-lake build AutoMath.OpenDiscovery.Main
-
-# 3. Verify axiom dependencies of all 11 top-level theorems
+### 2. Verify kernel axioms independently
+```bash
 lake env lean --stdin <<'EOF'
-import AutoMath.OpenDiscovery.Main
-#print axioms AutoMath.OpenDiscovery.hypotheses_nonvacuous
-#print axioms AutoMath.OpenDiscovery.target_proof
-#print axioms AutoMath.OpenDiscovery.no_cyclic_ham_decomp_15
-#print axioms AutoMath.OpenDiscovery.no_cyclic_ham_decomp_21
-#print axioms AutoMath.OpenDiscovery.exists_cyclic_ham_decomp_three_mul
-#print axioms AutoMath.OpenDiscovery.exists_cyclic_ham_decomp_five_mul
-#print axioms AutoMath.OpenDiscovery.exists_cyclic_ham_decomp_prime_mul
-#print axioms AutoMath.OpenDiscovery.cyclic_ham_decomp_three_mul_iff
-#print axioms AutoMath.OpenDiscovery.cyclic_ham_decomp_five_mul_iff
-#print axioms AutoMath.OpenDiscovery.cyclic_ham_decomp_semiprime_iff
-#print axioms AutoMath.OpenDiscovery.min_composite_order_33
+import AutoMath.OpenDiscovery.AllOdd.AllOdd
+#print axioms AutoMath.OpenDiscovery.AllOdd.cyclic_ham_decomp_odd_iff
 EOF
 ```
-
-Expected `#print axioms` output (verbatim from [`AUDIT.md`](AUDIT.md)):
-
+Expected output:
 ```text
-'AutoMath.OpenDiscovery.hypotheses_nonvacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.target_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.no_cyclic_ham_decomp_15' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.no_cyclic_ham_decomp_21' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.exists_cyclic_ham_decomp_three_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.exists_cyclic_ham_decomp_five_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.exists_cyclic_ham_decomp_prime_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.cyclic_ham_decomp_three_mul_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.cyclic_ham_decomp_five_mul_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.cyclic_ham_decomp_semiprime_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'AutoMath.OpenDiscovery.min_composite_order_33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AutoMath.OpenDiscovery.AllOdd.cyclic_ham_decomp_odd_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
----
-
-## Methodology & AI-Assistance Note
-
-Exploratory computational search (block-orbit pattern discovery) and Lean 4 proof formalization in this repository were developed using LLM-assisted workflows (Claude and Gemini) orchestrated around deterministic specification contracts. All mathematical proofs were independently reviewed and rewritten for pen-and-paper verification in [`paper/main.tex`](paper/main.tex), and every formal statement and proof is independently type-checked by the Lean 4 proof kernel with zero `sorry`, zero `native_decide`, and no non-standard axioms.
+### Kernel Integrity
+- **Zero `sorry`**, **zero `admit`**, **zero `native_decide`**, **zero `unsafe`/`partial`**, and **zero custom `axiom` declarations** across the entire repository.
+- All 30 non-square-free finite seed tables (up to $n = 5929$) are verified strictly inside the Lean 4 kernel via an $O(M \log M)$ fuel-bounded merge sort and $O(H + M)$ coverage scan (`SeedCheck.lean`, evaluated with `decide +kernel`), without trusting an external code generator.
 
 ---
 
-## Other Classical Combinatorics Modules in This Repository
+## Companion Paper
 
-This repository also contains standalone Lean 4 formalizations of classical extremal combinatorics and graph theory theorems:
+The companion research manuscript is included in [`paper/main.pdf`](paper/main.pdf) (LaTeX sources in [`paper/main.tex`](paper/main.tex) and [`paper/refs.bib`](paper/refs.bib)).
 
-| Module | Theorem | Reference | Source |
-| --- | --- | --- | --- |
-| `AutoMath.BollobasTwoFamilies` | **Bollobás's Two Families Theorem (1965)** | B. Bollobás, *Acta Math. Acad. Sci. Hungar.* **16** (1965), 447–452 ([doi:10.1007/BF01904851](https://doi.org/10.1007/BF01904851)) | [Statement](AutoMath/BollobasTwoFamilies/Statement.lean) · [Solution](AutoMath/BollobasTwoFamilies/Solution.lean) |
-| `AutoMath.OreDirac` | **Ore's Theorem (1960)** & **Dirac's Theorem (1952)** | Ø. Ore, *Amer. Math. Monthly* **67** (1960), 55; G. A. Dirac, *Proc. LMS* **2** (1952), 69–81 | [Statement](AutoMath/OreDirac/Statement.lean) · [Solution](AutoMath/OreDirac/Solution.lean) |
+## Methodology & Disclosure
 
----
-
-## Citation
-
-If you use this formalization or the results in [`paper/main.tex`](paper/main.tex), please cite using [`CITATION.cff`](CITATION.cff):
-- **Version `v1.0.0` DOI**: [`10.5281/zenodo.25159877`](https://doi.org/10.5281/zenodo.25159877)
-- **Concept DOI (all versions)**: [`10.5281/zenodo.25159876`](https://doi.org/10.5281/zenodo.25159876)
+Large language model tools (Claude and Gemini) were used during exploratory computational search for block-orbit patterns and to assist with Lean 4 formalization and proof engineering. All mathematical arguments, bibliographic checks, and manuscript exposition were independently reviewed and verified by the author, and the complete classification theorem is independently verified by the Lean 4 kernel using only standard foundational axioms.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+MIT License. See [LICENSE](LICENSE).

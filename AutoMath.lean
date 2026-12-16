@@ -1,11 +1,1 @@
-import AutoMath.BollobasTwoFamilies.Statement
-import AutoMath.BollobasTwoFamilies.Solution
-import AutoMath.OreDirac.Statement
-import AutoMath.OreDirac.Solution
-import AutoMath.OpenDiscovery.Statement
-import AutoMath.OpenDiscovery.Solution
-import AutoMath.OpenDiscovery.Sporadic
-import AutoMath.OpenDiscovery.Constructive
-import AutoMath.OpenDiscovery.Constructive5
-import AutoMath.OpenDiscovery.ConstructivePQ
-import AutoMath.OpenDiscovery.Main
+-- Root module for AutoMath formalized conjectures and proofs.

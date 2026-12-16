@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Lean 4 Formalization of Cyclic Hamilton Cycle Decompositions of Carousel Tournaments"
+title: "Lean 4 Formalization of Cyclic Hamilton Cycle Decompositions of Carousel Tournaments (Complete Odd-Order Classification)"
 message: "If you use this formalization or companion paper, please cite it as below."
 type: software
 authors:
@@ -9,10 +9,10 @@ authors:
     email: "hebailian@zju.edu.cn"
 repository-code: "https://github.com/HABAI182/lean4-combinatorics"
 url: "https://github.com/HABAI182/lean4-combinatorics"
-version: "1.0.0"
-date-released: "2026-12-13"
+version: "2.0.0"
+date-released: "2026-12-16"
 license: MIT
-doi: "10.5281/zenodo.25159877"
+doi: "10.5281/zenodo.25159876"
 keywords:
   - "Lean 4"
   - "Mathlib4"
