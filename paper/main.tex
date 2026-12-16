@@ -158,7 +158,7 @@ Define the translation action $\tr : \operatorname{Sym}(\Z_n) \to \operatorname{
   \tr(\sigma)(x) \;=\; \sigma(x - 1) + 1 \qquad (x \in \Z_n).
 \]
 A \emph{cyclic Hamilton cycle decomposition} of $T_n$ is a set $\mathcal{F}$ of directed Hamilton cycles of $T_n$ such that: (i)~every arc of $T_n$ belongs to a unique $\sigma \in \mathcal{F}$, and (ii)~$\tr(\sigma) \in \mathcal{F}$ for every $\sigma \in \mathcal{F}$.
-The following elementary fact confirms that restricting to the standard shift $x \mapsto x + 1$ causes no loss of generality.
+The following elementary fact confirms that restricting to the standard shift $x \mapsto x + 1$ causes no loss of generality (Proposition~\ref{prop:aut}).
 
 \begin{proposition}\label{prop:aut}
 For every odd integer $n \ge 3$, $\Aut(T_n) = \{x \mapsto x + c : c \in \Z_n\} \cong \Z_n$.
@@ -227,7 +227,7 @@ The tournament $T_n$ admits a cyclic Hamilton cycle decomposition if and only if
 \end{proposition}
 
 \begin{proof}
-Given a complete block decomposition $\mathcal{D}(n) = \{B_i\}_{i \in I}$, Lemma~\ref{lem:block-orbit} yields pairwise arc-disjoint $\tr$-orbits covering all arcs of lengths in $U = \bigcup_{i \in I} \operatorname{Im}(B_i)$.
+Following Definition~\ref{def:decomp}, given a complete block decomposition $\mathcal{D}(n) = \{B_i\}_{i \in I}$, Lemma~\ref{lem:block-orbit} yields pairwise arc-disjoint $\tr$-orbits covering all arcs of lengths in $U = \bigcup_{i \in I} \operatorname{Im}(B_i)$.
 Every remaining arc length $a \in [1, H_n] \setminus U$ satisfies $\gcd(a, n) = 1$, so the single-step permutation $x \mapsto x + a$ is a $\tr$-fixed Hamilton cycle (a good $1$-block) covering all arcs of length $a$.
 Together these orbits partition $A(T_n)$ into a cyclic Hamilton cycle decomposition.
 
@@ -314,7 +314,7 @@ Since $\sum_{x=1}^{10} x = 55 = \Sigma(B_1) + \Sigma(B_2)$, the condition $7 \mi
   a + b \;\equiv\; 7 + a + b \;=\; \Sigma(B_1) \;\equiv\; 55 \;\equiv\; 6 \pmod{7}.
 \]
 Meanwhile, $B_1$ is a good $3$-block, so its projected map $\tau(r) = r + s(r) \pmod{3}$ must be a single $3$-cycle on $\Z_3$.
-Since $7 \equiv 1 \pmod{3}$ and $a + b \equiv -7 \equiv 2 \pmod{3}$, the residues $(a \bmod 3, b \bmod 3)$ must be either $(1, 1)$ or $(0, 2)$.
+Since $7 \equiv 1 \pmod{3}$ and $a + b \equiv -7 \equiv 2 \pmod{3}$, the residues $(a \bmod 3, b \bmod 3)$ must be either $(1, 1)$ or a permutation of $(0, 2)$.
 However, $3, 6, 9 \in \operatorname{Im}(B_2)$, so neither $a$ nor $b$ is divisible by $3$; hence $a \equiv b \equiv 1 \pmod{3}$.
 The elements of $\{1, \dots, 10\} \setminus \{7\}$ congruent to $1 \pmod{3}$ are precisely $\{1, 4, 10\}$, leaving only three candidate pairs $\{a, b\}$:
 \begin{enumerate}[leftmargin=2.2em,itemsep=1pt]
@@ -368,7 +368,8 @@ Since $p \nmid m$, the maps $c \mapsto y + cm$ and $c \mapsto cm - y$ are biject
 The forward parameter range $[0, h]$ has length $h + 1 = (pN + 1)/2$, and the backward range $[1, h]$ has length $h = (pN - 1)/2$.
 Because $p$ and $N$ are odd, $(pN + 1)/2 = p \cdot \frac{N-1}{2} + \frac{p+1}{2}$ and $(pN - 1)/2 = p \cdot \frac{N-1}{2} + \frac{p-1}{2}$.
 An interval of $p q_0 + r_0$ consecutive integers ($0 < r_0 < p$) meets every residue class modulo $p$ either $q_0$ or $q_0 + 1$ times, giving~(ii).
-Moreover, the total number of elements of $[0, h]$ with $y + cm \equiv 0 \pmod{p}$ plus the elements of $[1, h]$ with $cm - y \equiv 0 \pmod{p}$ counts the solutions to $z \equiv y \pmod{m}$ and $p \mid z$ in $\{-(P-1)m/2, \dots, (P-1)m/2\}$: an interval of $P = pN$ consecutive residues modulo $P$, which meets $p\Z$ exactly $N$ times.
+Moreover, the total number of elements of $[0, h]$ with $y + cm \equiv 0 \pmod{p}$ plus the number of elements of $[1, h]$ with $cm - y \equiv 0 \pmod{p}$ equals the number of integers $c \in [-h, h]$ with $c \equiv -y m^{-1} \pmod{p}$ (pairing each index $c \in [1, h]$ in the second count with $-c \in [-h, -1]$).
+Since $[-h, h]$ is an interval of $P = 2h + 1 = pN$ consecutive integers, exactly $N$ of them lie in any fixed residue class modulo $p$.
 Since each orientation meets it $(N \pm 1)/2$ times by~(ii), their sum $N$ forces one to be $(N+1)/2$ and the other $(N-1)/2$, proving~(i).
 Part~(iii) follows immediately from bijectivity modulo $p^2$ on an interval of length $\le h + 1$.
 \end{proof}
@@ -511,7 +512,7 @@ Matching these realizability windows against the extra multisets $E$ of Table~\r
   \end{enumerate}
 \end{itemize}
 In every subcase, every move forced out of one orientation lies strictly inside the realizable window of the opposite orientation, every duplicate move lies in the overlap of both windows (so it receives both orientations), and the forward extra count $F$ satisfies $2F - (h+1) \in \{\pm 1, \pm 2\}$.
-Applying Lemma~\ref{lem:walk-to-block} produces the desired $M$-block.
+Applying Lemma~\ref{lem:walk-to-block} produces the desired $M$-block (see Figure~\ref{fig:mblock}).
 \end{proof}
 
 \begin{figure}[t]
@@ -710,6 +711,17 @@ Because every forward lift $y_x + c(x) m$ and backward lift $c(x) m - y_x$ reduc
 where $C(\lambda) \in \Z$ depends only on $\lambda$ (not on the lift indices $c(x)$).
 Thus $G$ is a good $m$-block of $T_{Pm}$ if and only if its $m$ lifted arc lengths are pairwise distinct and $p \nmid \Sigma(G)/m$.
 
+\begin{lemma}[Triple-fill]\label{lem:triple-fill}
+Let $X$ be a finite set, and let $M, A_1, A_2 \subseteq X$ be pairwise disjoint subsets with $|M| \le g$, $|A_1| \ge r$, $|A_2| \ge r$, and $|X| \ge g + 2r$ for integers $g \ge 1$ and $r \ge 0$.
+Then there exist pairwise disjoint subsets $C_0, C_1, C_2 \subseteq X$ such that $M \subseteq C_0$, $C_i \subseteq A_i$ and $|C_i| = r$ for $i = 1, 2$, and $|C_0| = g$.
+\end{lemma}
+
+\begin{proof}
+Choose $C_1 \subseteq A_1$ and $C_2 \subseteq A_2$ of size $r$.
+Since $M$ is disjoint from $A_1 \cup A_2$, we have $M \subseteq X \setminus (C_1 \cup C_2)$ and $|X \setminus (C_1 \cup C_2)| = |X| - 2r \ge g \ge |M|$.
+Extend $M$ to a $g$-subset $C_0$ of $X \setminus (C_1 \cup C_2)$.
+\end{proof}
+
 \begin{theorem}[Single-Step Prime-Power Introduction Engine]\label{thm:intro-engine}
 Let $m = 2k + 1 \ge 5$ be odd, let $p$ be an odd prime with $p \nmid m$, let $e \ge 1$ be such that $P = p^e \notin \{3, 5, 7, 9\}$ (so $P \ge 11$), and set $N = p^{e-1}$, $h = (P-1)/2$, $g = (N+1)/2$.
 Let $\mathcal{D} = \mathcal{D}(m; \mathcal{H})$ be a decomposition of $T_m$ with holes $\mathcal{H}$, and suppose:
@@ -731,7 +743,7 @@ We assemble $\mathcal{D}'$ from three disjoint families of blocks: all good unif
 Let $M_+(u) \in \{(N-1)/2, (N+1)/2\}$ be the number of $p$-divisible forward lifts of row $u$, and assign $g_+ = \lceil M_+(u)/2 \rceil$ blocks the scaling $\lambda = m - 2u$ (so row $u$ receives $2g_+$ forward slots) and $g_- = g - g_+$ blocks the scaling $\lambda = 2u$ (so row $u$ receives $2g_-$ backward slots).
 Note that $2g_+ \ge M_+(u)$ and $2g_- \ge N - M_+(u) = M_-(u)$, while $g_+, g_- \le \lceil g/2 \rceil$.
 
-Because $P \notin \{3, 5, 7, 9\}$, a direct check for $p = 3$ ($e \ge 3 \implies P \ge 27$, $h = 13 \ge 9 + 4$), $p = 5$ ($e \ge 2 \implies P \ge 25$, $h = 12 \ge 5 + 4$), and $p \ge 7$ ($P \ge 11$, $h \ge (7N-1)/2 \ge N + 4$) gives the key budget inequality
+Because $P \notin \{3, 5, 7, 9\}$, a direct check for $p = 3$ ($e \ge 3 \implies P \ge 27$, $h = 13 \ge 9 + 4$), $p = 5$ ($e \ge 2 \implies P \ge 25$, $h = 12 \ge 5 + 4$), $p = 7$ ($e \ge 2 \implies P \ge 49$, $h = (7N-1)/2 \ge N + 4$), and $p \ge 11$ ($h = (p-1)/2 \ge 5 = N + 4$ when $e = 1$, and $h \ge (11N-1)/2 \ge N + 4$ when $e \ge 2$) gives the key budget inequality
 \begin{equation}\label{eq:L3-budget}
   h \;=\; \frac{P - 1}{2} \;\ge\; N + 4.
 \end{equation}
@@ -761,11 +773,12 @@ We fill the lift indices of $G_0, \dots, G_{g-1}$ row by row across all $y \in [
   \item \emph{$p \ge 5$, $e \ge 2$ ($N \ge 5$):} since there are $p - 1 \ge 4$ non-mandatory classes modulo $p$ and $R$ hits at most $1$ of them, we choose two classes $A_1, A_2$ completely disjoint from $R$; by Lemma~\ref{lem:counting}(ii), each satisfies $|A_i| \ge (N - 1)/2 \ge \lfloor (N + 3)/4 \rfloor \ge |F_o|$ (as $2(N-1) \ge N + 3$ for $N \ge 5$).
   \item \emph{$p = 3$, $e \ge 3$ ($N \ge 9$):} after removing at most $1$ element of $R$ from the two non-mandatory classes modulo $3$, Lemma~\ref{lem:counting}(ii) gives $|A_i| \ge (N - 1)/2 - 1 \ge \lfloor (N + 3)/4 \rfloor \ge |F_o|$ (as $2(N-3) \ge N + 3$ for $N \ge 9$).
   \end{itemize}
-  By injecting $F_o$ into $A_1$ and into $A_2$ first, and then injecting the $g$ plain slots into the remaining pool covering the mandatory class (the \emph{triple-fill lemma}), each block $G_i$ receives two candidate indices $a_i \in A_1$ and $b_i \in A_2$ for its extra slot on row $u_2$, pairwise disjoint across all $i$ and from all plain slots, with $a_i \not\equiv b_i \pmod{p}$.
+  Applying Lemma~\ref{lem:triple-fill} with $X$ the set of valid parameters of row $u_2$ in orientation $o$ avoiding $R$ ($|X| \ge h - 1$), $M \subseteq X$ the mandatory class ($|M| \le g$), the chosen non-mandatory classes $A_1, A_2$, and $r = |F_o|$ (for which $|A_i| \ge |F_o|$ and $|X| \ge h - 1 \ge g + 2|F_o|$ have just been verified in all cases) yields pairwise disjoint subsets $C_0, C_1, C_2 \subseteq X$ with $M \subseteq C_0$, $|C_0| = g$, and $C_i \subseteq A_i$ of size $|F_o|$.
+  Assigning $C_0$ to the $g$ plain slots and pairing $C_1, C_2$ bijectively with $F_o$ gives each block $G_i$ ($i \in F_o$) two candidate indices $a_i \in A_1$ and $b_i \in A_2$ for its extra slot on row $u_2$, pairwise disjoint across all $i$ and from all plain slots, with $a_i \not\equiv b_i \pmod{p}$.
   By the linearity identity~\eqref{eq:G-linear}, switching the extra slot of $G_i$ from $a_i$ to $b_i$ shifts $\Sigma(G_i)/m$ by $b_i - a_i \not\equiv 0 \pmod{p}$; hence at least one choice ensures $p \nmid \Sigma(G_i)/m$, making every $G_i$ a good $m$-block.
 \end{itemize}
 All blocks in $\mathcal{D}'$ are good and pairwise disjoint, every multiple $cm$ lies in $B_M$, every bad copy lift and every $p$-divisible lift of an unused row lies in $\bigcup G_i$, and every remaining non-unit is a non-$p$-divisible lift of a hole in $\mathcal{H}$.
-This establishes~(i)--(iii).
+This establishes~(i)--(iii); Figure~\ref{fig:intro-engine} summarizes the single-step introduction and invariant persistence flow.
 \end{proof}
 
 \begin{figure}[t]
@@ -854,11 +867,12 @@ We invoke these small-modulus introductions only at the base level (Section~\ref
 \section{The Three Base Families}\label{sec:bases}
 % ============================================================================
 
-Peeling prime powers $r^e \ge 11$ via Theorem~\ref{thm:persist} leaves three infinite families of two-prime bases that cannot be obtained by peeling a prime power onto a smaller valid base:
-(i)~orders $q \cdot p^a$ with $q \in \{3, 5, 7\}$ and $a \ge 2$ (where $T_q$ is too small for Theorem~\ref{thm:intro-engine}, or $q = 7, p = 3$);
+Peeling prime powers $r^e \ge 11$ via Theorem~\ref{thm:persist} leaves three explicit families of two-prime bases that we construct in this section:
+(i)~orders $q \cdot p^a$ with $q \in \{3, 5, 7\}$ and $a \ge 2$;
 (ii)~orders $9q$ ($q \ge 11$ prime); and
 (iii)~products of two prime powers $p^a q^b$ ($a, b \ge 2$).
-We construct all three families explicitly in this section.
+For $q = 7$, $p = 3$, and $a \ge 3$, applying Theorem~\ref{thm:persist} directly to the prime base $\mathcal{I}(7)$ also yields $\mathcal{I}(7 \cdot 3^a)$; the explicit bridge construction $W(7; 3^a)$ is retained for uniformity.
+The case $a = 2$ (that is, $n = 63$) genuinely requires a separate seed because $P = 9$ is excluded from Theorem~\ref{thm:persist}.
 
 \subsection{Bridge Bases \texorpdfstring{$W(q; P)$ for $q \in \{3, 5, 7\}$}{W(q; P) for q in {3, 5, 7}} and Small Introductions}\label{subsec:bridge}
 
@@ -1103,7 +1117,7 @@ We verify~\eqref{eq:alg2}--\eqref{eq:alg4} (or $\mathsf{HC}$ directly) by splitt
 \item \emph{Case $M = 3$ ($q = 3, b = 2, Q = 9$, $p \ge 5$).}
   If $a = 2$ and $p < 29$, then $p \in \{5, 7, 11, 13, 17, 19, 23\}$ all satisfy $9 p^2 \in \EXCH$.
   If $(p, a) = (29, 2)$ ($n = 7569$), then~\eqref{eq:alg4} misses by a floor-rounding unit, but evaluating~\eqref{eq:holes-cond} directly gives $N = 29 \ge 11$, $c = 2$, $c_W = 5$, $k = 4$, and $(31+19 \le 54,\; 26 \le 54,\; 28 + 1 + 5 + 19 = 53 \le 54)$, so $\mathsf{HC}(29, 3, 29, 3)$ holds directly.
-  In all remaining subcases---either $p \ge 31$ ($N \ge p$), or $a \ge 3$ with $p \ge 7$ ($N \ge p^2$), or $p = 5$ with $a \ge 4$ ($N \ge 125$, since $5^2 \cdot 9 = 225, 5^3 \cdot 9 = 1125 \in \EXCH$)---inequalities~\eqref{eq:alg2}--\eqref{eq:alg4} hold directly (e.g., for $p \ge 31$, the difference of~\eqref{eq:alg4} is at least $(p-1)\bigl((p-31)p + (N-p)p\bigr) > 0$).
+  In all remaining subcases---either $p \ge 31$ ($N \ge p$), or $a \ge 3$ with $p \ge 7$ ($N \ge p^2$), or $p = 5$ with $a \ge 4$ ($N \ge 125$, since $5^2 \cdot 9 = 225, 5^3 \cdot 9 = 1125 \in \EXCH$)---inequalities~\eqref{eq:alg2}--\eqref{eq:alg4} hold directly (e.g., for $p \ge 31$ and $N \ge p$, the difference of~\eqref{eq:alg4} is at least $(p-1)p(N - 31)$, which is positive unless $p = N = 31$; in the remaining case $(p, N) = (31, 31)$, a direct evaluation of~\eqref{eq:alg4} gives difference $1674 > 0$).
 \item \emph{Case $M = 5$ ($q = 5, b = 2, Q = 25$).}
   Excluding $p = 3, a \in \{3, 4\}$ ($675, 2025 \in \EXCH$) and $a = 2, p \in \{7, 11, 13\}$ ($1225, 3025, 4225 \in \EXCH$) leaves $p \ge 17$ ($N \ge p$), $p \ge 7$ with $a \ge 3$ ($N \ge p^2$), or $p = 3$ with $a \ge 5$ ($N \ge 81$).
   In all three regimes,~\eqref{eq:alg2}--\eqref{eq:alg4} hold directly.
@@ -1189,7 +1203,7 @@ If one exponent equals $1$, say $n = p^a q$ with $a \ge 2$:
 \begin{itemize}[leftmargin=2em,itemsep=1pt]
 \item $q = 3$: Proposition~\ref{prop:bridge}(i) (outside $\{75, 147, 375\}$) and Table~\ref{tab:seeds};
 \item $q = 5$: Proposition~\ref{prop:bridge}(ii) (outside $\{45, 135, 245, 405, 1215\}$) and Table~\ref{tab:seeds};
-\item $q = 7, p = 3$: Proposition~\ref{prop:bridge}(iii) ($a \ge 5$) and Table~\ref{tab:seeds} ($a \in \{2, 3, 4\}$);
+\item $q = 7, p = 3$: Proposition~\ref{prop:bridge}(iii) ($a \ge 5$) and Table~\ref{tab:seeds} ($a \in \{2, 3, 4\}$) (for $a \ge 3$, this also follows from Theorem~\ref{thm:persist} applied to $\mathcal{I}(7)$);
 \item $p = 3, a = 2, q \ge 11$: Proposition~\ref{prop:nine} ($q \ge 23$) and Table~\ref{tab:seeds} ($11 \le q \le 19$);
 \item all remaining cases ($q \ge 7$ and $p^a \ge 25$): apply Theorem~\ref{thm:persist} with $P = p^a \ge 25$ directly onto the empty prime base $\mathcal{I}(q)$ (which has anchor $((q-1)/2, 1)$ and spare $2 < 11$).
 \end{itemize}
@@ -1238,7 +1252,8 @@ This exhausts all odd integers $n \ge 3$ and completes the proof of Theorem~\ref
 \section{Formal Verification in Lean~4}\label{sec:formal}
 % ============================================================================
 
-Every theorem, lemma, arithmetic inequality, and finite certificate in this paper has been formally verified in Lean~4 (toolchain \texttt{v4.36.0} with Mathlib4 \texttt{v4.36.0}).
+The main classification theorem (Theorem~\ref{thm:main}) and the auxiliary results used in its Lean proof (summarized in Table~\ref{tab:lean-map}) have been formally verified in Lean~4 (toolchain \texttt{v4.36.0} with Mathlib4 \texttt{v4.36.0}).
+The Lean formalization defines cyclicity directly via translation invariance and proves the necessity direction from orbit periods; Proposition~\ref{prop:aut} and the converse direction of Proposition~\ref{prop:assembly} are therefore not part of the formal development.
 The top-level verified declaration in \texttt{AutoMath/OpenDiscovery/AllOdd/AllOdd.lean} has the signature:
 \begin{quote}\small\ttfamily
 theorem AutoMath.OpenDiscovery.AllOdd.cyclic\_ham\_decomp\_odd\_iff\\
@@ -1280,7 +1295,7 @@ Global induction & \texttt{AllOdd/Dispatch.lean} & \texttt{invP\_main}, \texttt{
 
 \subsection*{Kernel Integrity and Certificate Verification}
 
-Static and kernel audits confirm that the entire formalization contains zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or custom \texttt{axiom} declarations.
+Static and kernel audits confirm that the entire formalization contains no code-level occurrence of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, or \texttt{partial}, and no custom \texttt{axiom} declarations.
 In particular, all $30$ non-square-free finite seed tables up to $n = 5929$ are verified strictly inside the Lean~4 kernel without trusting an external compiler: \texttt{SeedCheck.lean} implements a fuel-bounded merge sort (\texttt{sortF}, $O(M \log M)$) and a single-pass linear coverage scan (\texttt{covB}, $O(H + M)$), proves soundness (\texttt{seedOK\_of\_seedB}), and evaluates the Boolean checker \texttt{seedB} by kernel reduction (\texttt{decide +kernel}).
 Running \texttt{\#print axioms} on the main theorem
 \begin{center}
@@ -1290,7 +1305,7 @@ confirms that it depends exclusively on Lean's three standard foundational axiom
 \[
   \texttt{[propext,\; Classical.choice,\; Quot.sound]}.
 \]
-The complete Lean~4 source tree and verification scripts are archived publicly at \url{https://github.com/HABAI182/lean4-combinatorics} (release \texttt{v2.0.0}); the permanent Zenodo Concept DOI is \href{https://doi.org/10.5281/zenodo.25159876}{\nolinkurl{10.5281/zenodo.25159876}}.
+The complete Lean~4 source tree, project metadata, and reproduction instructions are archived publicly at \url{https://github.com/HABAI182/lean4-combinatorics} (release \texttt{v2.0.1}); the permanent Zenodo Concept DOI is \href{https://doi.org/10.5281/zenodo.25159876}{\nolinkurl{10.5281/zenodo.25159876}}.
 
 \subsection*{AI-Assistance and Verification Disclosure}
 

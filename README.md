@@ -7,7 +7,7 @@
 
 Complete, self-contained **Lean 4** formalization and companion research paper (`paper/main.pdf`) resolving Problem 1.2 of Liao, Peng, Li, and Ma (`arXiv:2610.07102`, 2026): the complete classification of cyclic Hamilton cycle decompositions of carousel tournaments $T_n$ for **all odd orders $n \ge 3$**.
 
-- **Release**: `v2.0.0` (Zenodo Concept DOI: [10.5281/zenodo.25159876](https://doi.org/10.5281/zenodo.25159876))
+- **Release**: `v2.0.1` (Zenodo Concept DOI: [10.5281/zenodo.25159876](https://doi.org/10.5281/zenodo.25159876))
 - **Author**: Bailian He, Zhejiang University (`hebailian@zju.edu.cn`)
 - **Repository**: <https://github.com/HABAI182/lean4-combinatorics>
 
