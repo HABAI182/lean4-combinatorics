@@ -60,9 +60,8 @@ For an odd integer $n \ge 3$, the \emph{carousel tournament} $T_n$ is the regula
 We completely resolve the existence problem for cyclic Hamilton cycle decompositions of $T_n$ (Problem~1.2 of Liao, Peng, Li, and Ma, 2026), proving that for every odd integer $n \ge 3$, the tournament $T_n$ admits a cyclic Hamilton cycle decomposition if and only if $n$ is not a proper prime power $p^\alpha$ ($p$ prime, $\alpha \ge 2$) and $n \notin \{15, 21\}$.
 In particular, compared with the classical theorems of Buratti and Del~Fra (2004) for the undirected complete graph $K_n$ and of Jordon and Morris (2009) for the complete symmetric digraph $K_n^*$ on odd vertex counts, the carousel tournament orientation introduces exactly one additional exception, $n = 21$, raising the smallest composite order from $21$ to $33$.
 
-Our proof is completely self-contained and avoids primitive roots and bipartite matching.
+Our algebraic and structural proof is self-contained and avoids primitive roots and bipartite matching, while the $38$ finite base certificates needed below explicit algebraic thresholds (maximum order $n = 5929$) are archived and kernel-verified in the companion repository.
 Its core is a unified single-step prime-power introduction engine operating on a compact inductive invariant, powered by a six-template zig-zag construction that builds a $P$-block on $\Z_P$ for every odd modulus $P \ge 11$ without assuming primality, paired zig-zag absorption blocks, a closed-form $T_{3q}$ decomposition ($q \ge 11$ prime), and three explicit non-square-free base families: bridge bases of orders $3P$, $5P$, and $7 \cdot 3^a$; a two-block selection for orders $9q$ ($q \ge 23$); and constant-residue hole-filling with Chinese remainder bounds for products of two prime powers $p^a q^b$ ($a, b \ge 2$).
-Below explicit algebraic thresholds, the induction rests on $38$ explicit base certificates (maximum order $n = 5929$).
 The complete classification theorem has been formally verified end-to-end in Lean~4 (v4.36.0) with zero \texttt{sorry}, zero \texttt{native\_decide}, and no non-standard axioms.
 \end{abstract}
 
@@ -603,7 +602,7 @@ Applying Lemma~\ref{lem:walk-to-block} produces the desired $M$-block (see Figur
   \end{scope}
 \end{tikzpicture}
 \caption{The six-template $M$-block construction on $\Z_P$ ($P = 2h + 1 \ge 11$).
-(a)~The zig-zag walk $\mathcal{T}_1$ on $\Z_{11}$ ($h = 5$, $W = 4$, matching Case~2(c) of Theorem~\ref{thm:mblock}) with designated positive steps (solid) realized as multiples $cm$ and extra steps (dashed) oriented into the forward/backward realizability windows of row $v$ (overlapping at $\{8, 9\}$).
+(a)~The zig-zag walk $\mathcal{T}_1$ on $\Z_{11}$ ($h = 5$, $W = 4$, matching Case~2(c) of Theorem~\ref{thm:mblock}) with designated positive steps (solid) realized as multiples $cm$ and extra steps (dashed) oriented into the forward/backward realizability windows of row $v$; the blue and red shaded arcs indicate the realizable nonzero move residues $\mu \bmod 11$ (overlapping at $\{8, 9\}$) overlaid on the same $\Z_{11}$ ring, distinct from the vertex positions $Y(t)$ traced by the walk arrows.
 (b)~Complete dispatch of the six templates across $W = \val(v m^{-1}) \in [1, 2h]$ for odd $h \ge 5$ and even $h \ge 6$.}
 \label{fig:mblock}
 \end{figure}
@@ -853,13 +852,16 @@ Applying Theorem~\ref{thm:intro-engine} with $\mathcal{H} = \emptyset$ and reser
 
 Let $\mathrm{Bad}$ be the set of lifts of row $u$ used by $\mathcal{D}(Pm)$, together with $u'$.
 Then $|\mathrm{Bad}| \le N + 2 < h$ by~\eqref{eq:L3-budget}.
-Consider the $h$ pairwise disjoint consecutive same-orientation pairs on row $u$:
+For each $t \in \{0, 1, \dots, h - 1\}$, define a consecutive same-orientation pair of lifts of row $u$ by
 \[
-  \bigl(u + (2j)m,\; u + (2j+1)m\bigr)\ \text{forward}, \qquad
-  \bigl((2j+1)m - u,\; (2j+2)m - u\bigr)\ \text{backward},
+  \Pi_t \;=\;
+  \begin{cases}
+    \bigl(u + t m,\; u + (t+1)m\bigr) & \text{if } t \text{ is even (forward, indices } t, t+1 \in [0, h]\text{)},\\
+    \bigl(t m - u,\; (t+1)m - u\bigr) & \text{if } t \text{ is odd (backward, indices } t, t+1 \in [1, h]\text{)}.
+  \end{cases}
 \]
-parametrized by $t \in \{0, 1, \dots, h-1\}$ (choosing forward orientation for even $t$ and backward for odd $t$, with indices $t, t+1$).
-By the pigeonhole principle, since $|\mathrm{Bad}| < h$, at least one pair $(z, z + m)$ avoids $\mathrm{Bad}$ completely.
+These $h$ pairs are pairwise disjoint: distinct even $t$ (resp.\ distinct odd $t$) use disjoint index pairs $\{t, t+1\}$ of the same orientation, while forward and backward lifts of $u$ have distinct residues $\pm u \pmod{m}$ (as $1 \le u \le (m-1)/2$).
+By the pigeonhole principle, since $|\mathrm{Bad}| < h$, at least one pair $\Pi_t = (z, z + m)$ avoids $\mathrm{Bad}$ completely.
 Then $z$ and $z + m$ are free lifts of row $u$, distinct from $u'$ and from $u_2'$ (since row $u$ is disjoint from row $u_2$), and differ by $1 \cdot m$ with $m \mid Pm$, so they are prime-power spare-safe.
 \end{proof}
 
@@ -1262,13 +1264,36 @@ In each of the eight cases, we start from a base divisor $m_0 \mid n$ carrying a
 \item $s = 3$: since $n \neq 3, 33$, $t$ has a prime factor $q \ge 13$.
   For $q = 13$, start from the seed $\mathcal{I}(39)$ in Table~\ref{tab:seeds}.
   For $q \ge 17$, Proposition~\ref{prop:three-q} supplies $\mathcal{D}(3q)$ with all small units in $[1, (q-5)/2]$ free outside $\{r_q, r_q + 3, r_q + 6\}$.
-  For $q \ge 89$ ($k \ge 44$), this directly provides anchor $(10, 20)$ and spare $3 - r_q < 11$, while for the $17$ primes $17 \le q \le 83$ the same closed-form $\mathcal{D}(3q)$ is reused with an explicit check of anchor/spare existence (requiring no extra block tables beyond Table~\ref{tab:seeds}).
+  For $q \ge 89$ ($k \ge 44$), this directly provides anchor $(10, 20)$ and spare $3 - r_q < 11$, while for the $17$ primes $17 \le q \le 83$ the same closed-form $\mathcal{D}(3q)$ is reused with the verified anchor and spare parameters listed in Table~\ref{tab:small-primes} (requiring no extra block tables beyond Table~\ref{tab:seeds}).
 \item $s = 5$: pick $q \mid t$ ($q \ge 11$); applying modulus-$5$ introduction onto $\mathcal{D}(q)$ (using a class-$4$ spare mod $5$ and a fourth free row in $[2, (q-1)/2]$) yields $\mathcal{I}(5q)$.
 \item $s = 15$ or $s = 21$: pick $q \mid t$ ($q \ge 11$).
-  For $q \ge 17$ (with $q \neq 23$ when $s = 21$), we apply modulus-$5$ or modulus-$7$ introduction onto the closed-form $\mathcal{D}(3q)$ of Proposition~\ref{prop:three-q} (using a free class spare in $[15, 29]$ or $[21, 41]$ for $q \ge 89$, and an explicit class-spare check on the same $\mathcal{D}(3q)$ for $17 \le q \le 83$).
+  For $q \ge 17$ (with $q \neq 23$ when $s = 21$), we apply modulus-$5$ or modulus-$7$ introduction onto the closed-form $\mathcal{D}(3q)$ of Proposition~\ref{prop:three-q} (using a free class spare in $[15, 29]$ or $[21, 41]$ for $q \ge 89$, and the verified class-spare parameters of Table~\ref{tab:small-primes} for $17 \le q \le 83$).
   The remaining five base cases are covered by Table~\ref{tab:seeds}: direct finite base tables for $15 \cdot 11 = 165$, $15 \cdot 13 = 195$, $21 \cdot 11 = 231$, and $21 \cdot 13 = 273$, together with a modulus-$7$ introduction on the seed table $\mathcal{D}(69)$ (anchor $(5, 10)$, class spare $2$) for $21 \cdot 23 = 483$.
 \item $s = 35$ or $s = 105$: start from the seeds $\mathcal{I}(35)$ or $\mathcal{I}(105)$ in Table~\ref{tab:seeds}.
 \end{itemize}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}cccccc@{\hspace{1.4em}}cccccc@{}}
+\toprule
+$q$ & $b$ & $u$ & $v$ & $(v_5, g_5)$ & $v_7$ & $q$ & $b$ & $u$ & $v$ & $(v_5, g_5)$ & $v_7$ \\
+\midrule
+17 & 1 & 25 & 4 & $(4, 10)$ & 10 & 53 & 1 & 7 & 1 & $(1, 4)$  & 4  \\
+19 & 0 & 25 & 2 & $(28, 2)$ & 5  & 59 & 0 & 4 & 1 & $(13, 1)$ & 10 \\
+23 & 0 & 4  & 1 & $(1, 7)$  & $\dagger$ & 61 & 1 & 5 & 2 & $(2, 8)$  & 19 \\
+29 & 0 & 4  & 1 & $(38, 1)$ & 1  & 67 & 0 & 5 & 2 & $(14, 2)$ & 11 \\
+31 & 0 & 5  & 2 & $(2, 7)$  & 17 & 71 & 1 & 7 & 1 & $(17, 1)$ & 1  \\
+37 & 0 & 5  & 2 & $(14, 2)$ & 2  & 73 & 0 & 5 & 2 & $(11, 2)$ & 17 \\
+41 & 0 & 4  & 1 & $(7, 1)$  & 13 & 79 & 1 & 5 & 2 & $(8, 2)$  & 2  \\
+43 & 1 & 5  & 2 & $(11, 2)$ & 8  & 83 & 0 & 4 & 1 & $(1, 7)$  & 13 \\
+47 & 0 & 4  & 1 & $(14, 1)$ & 19 &    &   &   &   &           &    \\
+\bottomrule
+\end{tabular}
+\caption{Verified parameters on the closed-form decomposition $\mathcal{D}(3q)$ of Proposition~\ref{prop:three-q} for all $17$ primes $17 \le q \le 83$ (\texttt{SquareFree/Bases.lean}): flip bit $b \in \{0, 1\}$, shared anchor $u$, spare $v < 11$ for $\mathcal{I}(3q)$, class-$5$ spare and fourth free row $(v_5, g_5)$ for $\mathcal{I}(15q)$, and class-$7$ spare $v_7$ for $\mathcal{I}(21q)$ ($\dagger$: $21 \cdot 23 = 483$ uses modulus-$7$ introduction on $\mathcal{D}(69)$).}
+\label{tab:small-primes}
+\end{table}
 
 \smallskip
 \noindent\textbf{Step 3: General non-square-free odd orders via strong induction.}
@@ -1309,6 +1334,20 @@ theorem AutoMath.OpenDiscovery.AllOdd.cyclic\_ham\_decomp\_odd\_iff\\
 \hspace*{1.2em}($\exists$ F, IsCyclicHamDecomp n F) $\leftrightarrow$\\
 \hspace*{2.4em}($\neg\,\exists$ p k, p.Prime $\wedge$ 2 $\le$ k $\wedge$ n = p \^{} k) $\wedge$ n $\neq$ 15 $\wedge$ n $\neq$ 21
 \end{quote}
+To expose the full trusted computing base of the statement, the underlying predicates are defined verbatim in \texttt{AutoMath/OpenDiscovery/Statement.lean} as:
+\begin{quote}\footnotesize\ttfamily
+\begin{minipage}{\linewidth}
+def IsArc (n : $\N$) (x y : ZMod n) : Prop :=\\
+\hspace*{1.2em}(y - x).val $\in$ Finset.Icc 1 ((n - 1) / 2)\\[2pt]
+def IsHamCycle (n : $\N$) ($\sigma$ : Equiv.Perm (ZMod n)) : Prop :=\\
+\hspace*{1.2em}$\sigma$.IsCycle $\wedge$ ($\forall$ x, $\sigma$ x $\neq$ x) $\wedge$ $\forall$ x, IsArc n x ($\sigma$ x)\\[2pt]
+def IsCyclicHamDecomp (n : $\N$) (F : Set (Equiv.Perm (ZMod n))) : Prop :=\\
+\hspace*{1.2em}($\forall$ $\sigma$ $\in$ F, IsHamCycle n $\sigma$) $\wedge$\\
+\hspace*{1.2em}($\forall$ x y, IsArc n x y $\to$ $\exists!$ $\sigma$, $\sigma$ $\in$ F $\wedge$ $\sigma$ x = y) $\wedge$\\
+\hspace*{1.2em}($\forall$ $\sigma$ $\in$ F, Equiv.addRight (1 : ZMod n) * $\sigma$ *\\
+\hspace*{3.6em}(Equiv.addRight (1 : ZMod n))$^{-1}$ $\in$ F)
+\end{minipage}
+\end{quote}
 The formalization is organized into a core odd-order library \texttt{AllOdd/} comprising \textbf{33 modules and 12,128 lines of Lean}.
 Including its reused dependencies---\textbf{9 modules (6,104 lines)} in \texttt{SquareFree/} supplying the zig-zag templates, $\mathcal{W}_3$ walk, and square-free bases, together with \textbf{4 root modules (1,429 lines)} in \texttt{OpenDiscovery/} supplying the problem statement, necessity proofs, and the $T_{3q}$ construction---the complete transitive import closure of \texttt{AllOdd.lean} totals \textbf{46 modules and 19,661 lines} (out of 49 modules / 21,276 lines under \texttt{AutoMath/OpenDiscovery/}).
 Table~\ref{tab:lean-map} records the top-level correspondence between the results of this paper and the key verified Lean~4 declarations.
@@ -1346,6 +1385,7 @@ Global induction & \texttt{AllOdd/Dispatch.lean} & \texttt{invP\_main}, \texttt{
 
 Static and kernel audits confirm that the entire formalization contains no code-level occurrence of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, or \texttt{partial}, and no custom \texttt{axiom} declarations.
 In particular, all $30$ non-square-free finite seed tables up to $n = 5929$ are verified strictly inside the Lean~4 kernel without trusting an external compiler: \texttt{SeedCheck.lean} implements a fuel-bounded merge sort (\texttt{sortF}, $O(M \log M)$) and a single-pass linear coverage scan (\texttt{covB}, $O(H + M)$), proves soundness (\texttt{seedOK\_of\_seedB}), and evaluates the Boolean checker \texttt{seedB} by kernel reduction (\texttt{decide +kernel}).
+Likewise, the remaining $8$ square-free finite base tables (up to $n = 273$, together with the small-prime checks of Table~\ref{tab:small-primes} and the derived seed $\mathcal{D}(69)$) in \texttt{SquareFree/Bases.lean} are kernel-verified via decidable predicates (\texttt{SeedOK}, \texttt{SeedInv}) evaluated by \texttt{decide +kernel} and bridged to \texttt{InvSF} via \texttt{invSF\_of\_seedInv}, so all $38$ finite certificates in Table~\ref{tab:seeds} are checked strictly inside the Lean~4 kernel.
 Running \texttt{\#print axioms} on the main theorem
 \begin{center}
   \texttt{AutoMath.OpenDiscovery.AllOdd.cyclic\_ham\_decomp\_odd\_iff}
@@ -1354,7 +1394,7 @@ confirms that it depends exclusively on Lean's three standard foundational axiom
 \[
   \texttt{[propext,\; Classical.choice,\; Quot.sound]}.
 \]
-The complete Lean~4 source tree, project metadata, and reproduction instructions are archived publicly at \url{https://github.com/HABAI182/lean4-combinatorics} (release \texttt{v2.0.2}); the permanent Zenodo Concept DOI is \href{https://doi.org/10.5281/zenodo.25159876}{\nolinkurl{10.5281/zenodo.25159876}}.
+The complete Lean~4 source tree, project metadata, and reproduction instructions are archived publicly at \url{https://github.com/HABAI182/lean4-combinatorics} (release \texttt{v2.0.3}); the permanent Zenodo Concept DOI is \href{https://doi.org/10.5281/zenodo.25159876}{\nolinkurl{10.5281/zenodo.25159876}}.
 
 \subsection*{AI-Assistance and Verification Disclosure}
 
