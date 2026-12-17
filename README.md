@@ -7,7 +7,7 @@
 
 Complete, self-contained **Lean 4** formalization and companion research paper (`paper/main.pdf`) resolving Problem 1.2 of Liao, Peng, Li, and Ma (`arXiv:2610.07102`, 2026): the complete classification of cyclic Hamilton cycle decompositions of carousel tournaments $T_n$ for **all odd orders $n \ge 3$**.
 
-- **Release**: `v2.0.1` (Zenodo Concept DOI: [10.5281/zenodo.25159876](https://doi.org/10.5281/zenodo.25159876))
+- **Release**: `v2.0.2` (Zenodo Concept DOI: [10.5281/zenodo.25159876](https://doi.org/10.5281/zenodo.25159876))
 - **Author**: Bailian He, Zhejiang University (`hebailian@zju.edu.cn`)
 - **Repository**: <https://github.com/HABAI182/lean4-combinatorics>
 
@@ -40,7 +40,7 @@ Compared with Buratti & Del Fra (*Discrete Math.* 279, 2004) for undirected $K_n
 | **Transitive import closure of `AllOdd.lean`** | **46** | **19,661** | **Complete dependency closure of `cyclic_ham_decomp_odd_iff`.** |
 | Standalone `v1.0.0` semiprime modules (`Constructive5`, `ConstructivePQ`, `Main`) | 3 | 1,615 | Preserved standalone semiprime classification (`v1.0.0` compatibility). |
 | **Full Lean source tree** | **49** | **21,276** | All `.lean` files under `AutoMath/OpenDiscovery/`. |
-| `paper/` | — | — | Companion manuscript (`main.tex`, `refs.bib`, `main.bbl`, `main.pdf`, 24 pages). |
+| `paper/` | — | — | Companion manuscript (`main.tex`, `refs.bib`, `main.bbl`, `main.pdf`, 25 pages). |
 
 ---
 
@@ -67,7 +67,7 @@ Expected output:
 ```
 
 ### Kernel Integrity
-- **Zero `sorry`**, **zero `admit`**, **zero `native_decide`**, **zero `unsafe`/`partial`**, and **zero custom `axiom` declarations** across the entire repository.
+- **Zero `sorry`**, **zero `admit`**, **zero `native_decide`**, **no code-level `unsafe`/`partial`**, and **zero custom `axiom` declarations** across the entire repository.
 - All 30 non-square-free finite seed tables (up to $n = 5929$) are verified strictly inside the Lean 4 kernel via an $O(M \log M)$ fuel-bounded merge sort and $O(H + M)$ coverage scan (`SeedCheck.lean`, evaluated with `decide +kernel`), without trusting an external code generator.
 
 ---
